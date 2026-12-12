@@ -1,0 +1,3 @@
+# Respaldo diario a las 3:30 (hora del servidor). Se agrega sin borrar las demás tareas:
+#   (crontab -l 2>/dev/null; grep -v "^#" deploy/crontab) | crontab -
+30 3 * * * $HOME/respaldar-volante.sh >> $HOME/respaldos-volante/respaldo.log 2>&1

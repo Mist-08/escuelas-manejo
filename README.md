@@ -1,178 +1,168 @@
-# Proyecto base
+# Volante · Escuelas de manejo
 
-Punto de partida para el proyecto final de Desarrollo Web Full Stack II. Ya tiene resuelto lo que construiste en la Librería y que todos los proyectos necesitan, para que dediques la semana a las funciones de tu tema:
+Proyecto final de Desarrollo Web Full Stack II (tema 18, *Escuelas de manejo*).
 
-- Django 5.2 con PostgreSQL y Redis en Docker Compose.
-- Usuario personalizado (`cuentas.UsuarioPersonalizado`) desde la primera migración.
-- django-allauth: registro e ingreso con correo, confirmación obligatoria, cambio y reinicio de contraseña, límite de intentos y, opcionalmente, GitHub y Google.
-- Correos propios en texto y HTML; servicio de correo configurable desde el `.env`.
-- Bootstrap 5 y crispy-forms, con la barra de navegación, los mensajes y las páginas 403, 404 y 500.
-- Configuración con environs: ningún secreto en el código.
-- Barra de depuración en desarrollo y caché con Redis.
-- Producción: `Dockerfile.prod` (Gunicorn, WhiteNoise, usuario sin privilegios), `compose.prod.yaml` y ajustes de HTTPS.
-- 17 pruebas que pasan, ejecutadas en GitHub Actions con cada `git push`.
+Las escuelas de manejo agendan clases por teléfono, se les cruzan instructores y autos y no saben cuántas clases le quedan a cada alumno. **Volante** es una plataforma donde varias escuelas administran sus paquetes, su flota y su personal; sus alumnos compran paquetes en línea, presentan el examen teórico y agendan sus clases prácticas sin choques.
 
-## Primeros pasos
+- **Sitio publicado:** https://volante.22130836.fs2.jcarlos19.com
+- **Equipo:** Luis Mora Sosa (22130836) y Edwin Emiliano Guerrero Contreras (22131373).
+- **Alcance:** base y módulo +2 (examen con preguntas al azar, tiempo límite y 3 intentos).
 
-1. Descarga `proyecto-base.tgz` de la plataforma, descomprímelo (funciona igual en Linux, macOS y en la terminal de Windows) y cámbiale el nombre a la carpeta. Antes de modificar nada, haz el primer commit con el proyecto base tal como viene:
+## Roles
 
-   ```
-   $ tar -xzf proyecto-base.tgz
-   $ mv proyecto-base mi-proyecto
-   $ cd mi-proyecto
-   $ git init
-   $ git add .
-   $ git commit -m "Proyecto base"
-   ```
+| Rol | Dónde | Qué hace |
+|---|---|---|
+| Plataforma | grupo de Django con el permiso propio `escuelas.aprobar_escuela` | Aprueba o rechaza las escuelas registradas. |
+| Dirección | membresía en una escuela | Paquetes, vehículos, banco de preguntas, invitaciones, indicadores; marca clases tomadas. |
+| Recepción | membresía | Invita alumnos, agenda por ellos, cancela y reprograma, manda autos a mantenimiento. |
+| Instructor | membresía | Ve sus clases, las marca como tomadas, escribe preguntas del examen. |
+| Alumno | membresía | Compra paquetes, presenta el examen, agenda, cancela y reprograma sus clases. |
 
-   En GitHub crea un repositorio **privado** y vacío (sin README ni `.gitignore`) y súbelo:
+Cualquier usuario registra una escuela; queda pendiente hasta que la plataforma la aprueba. El dueño invita a su personal y a sus alumnos por correo con un enlace de un solo uso que vence a los 7 días. Un usuario puede pertenecer a varias escuelas con roles distintos.
 
-   ```
-   $ git remote add origin https://github.com/tu-usuario/mi-proyecto.git
-   $ git branch -M main
-   $ git push -u origin main
-   ```
+## Reglas del tema y dónde se cumplen
 
-   Un solo repositorio por equipo. En **Settings → Collaborators**, agrega a tus compañeros y al profesor.
-2. Cambia el nombre del sitio: busca `Mi proyecto` en todo el proyecto (en VS Code, Ctrl + Shift + F) y reemplázalo por el nombre de tu aplicación.
-3. Crea tu `.env` y genera una clave secreta:
+| Regla | Servidor | Base de datos |
+|---|---|---|
+| Cada clase necesita instructor y vehículo libres a esa hora, del tipo que eligió el alumno | `clases/reglas.py`: `elegir_instructor`, `elegir_vehiculo` | `UniqueConstraint` condicionales `instructor_libre`, `vehiculo_libre`, `alumno_sin_dos_clases_a_la_vez` |
+| Sin examen teórico aprobado no hay prácticas | `revisar_alumno` usa `examen.reglas.aprobo_examen` | `un_solo_examen_aprobado` |
+| Máximo 2 prácticas por día | `revisar_alumno` (día local; la cancelada a tiempo libera el lugar) | — |
+| Cancelar con menos de 24 horas cuenta como tomada | `cancelar` (exactamente 24 h antes todavía es a tiempo) | — |
+| Vehículo en mantenimiento: no se agenda y sus clases quedan por reprogramar | `vehiculo_a_mantenimiento`, `elegir_vehiculo` | — |
+| Clases disponibles = compradas (pagadas) − consumidas | `saldo` | `compra_con_practicas_tiene_transmision` |
+| +2: preguntas al azar por tema, tiempo límite en el servidor, 3 intentos con 24 h entre ellos | `examen/reglas.py` | `maximo_tres_intentos`, `numero_de_intento_unico` |
 
-   ```
-   $ cp .env.ejemplo .env
-   $ python3 -c "import secrets; print(secrets.token_urlsafe(50))"
-   ```
+Lo que vence (invitaciones, intentos del examen) se calcula al consultarlo; nada se ejecuta solo. Las operaciones que compiten (agendar, iniciar un intento, aceptar una invitación) bloquean la fila con `select_for_update` y la base de datos rechaza lo que se cuele.
 
-   Pega la clave en `SECRET_KEY`. Si tu Librería sigue corriendo en el puerto 8000, detenla con `docker compose down` o cambia `PUERTO` en el `.env`.
-4. Arranca, crea las tablas y el superusuario, y corre las pruebas:
+## Modelo de datos
 
-   ```
-   $ docker compose up -d --build
-   $ docker compose exec web python manage.py migrate
-   $ docker compose exec web python manage.py createsuperuser
-   $ docker compose exec web python manage.py test
-   ```
+13 modelos propios en 3 apps (`escuelas`, `clases`, `examen`), además del usuario personalizado de `cuentas`.
 
-5. Abre http://127.0.0.1:8000/. Los correos (confirmación, reinicio) aparecen en `docker compose logs web` hasta que configures el servicio de correo.
-
-### Pruebas automáticas
-
-Cada `git push` ejecuta en GitHub Actions lo mismo que hará el profesor: crea el `.env` a partir de `.env.ejemplo`, construye con Docker Compose, aplica las migraciones, revisa que no falten migraciones y corre las pruebas. El resultado aparece como una palomita verde (o una cruz roja) junto al último commit, y el detalle en la pestaña **Actions** de tu repositorio. Si sale en rojo, abre el paso que falló para ver el error.
-
-Por eso, toda variable nueva que necesite tu proyecto debe estar en `.env.ejemplo`, con un valor que sirva para desarrollo.
-
-Para un paquete nuevo: instálalo en un entorno virtual, actualiza `requirements.txt` con `pip freeze` y reconstruye con `docker compose up -d --build`, como en el tema 3.5.
-
-## Tu primera app
-
-```
-$ docker compose exec web python manage.py startapp citas
+```mermaid
+erDiagram
+    Usuario ||--o{ Membresia : tiene
+    Escuela ||--o{ Membresia : "miembros (M2M)"
+    Escuela ||--o{ Invitacion : envia
+    Escuela ||--o{ Paquete : vende
+    Escuela ||--o{ Vehiculo : "flota"
+    Escuela ||--o{ Compra : registra
+    Escuela ||--o{ Clase : agenda
+    Paquete ||--o{ Compra : "se compra en"
+    Usuario ||--o{ Compra : "alumno"
+    Usuario ||--o{ Clase : "alumno / instructor"
+    Vehiculo ||--o{ Clase : "se usa en"
+    Clase ||--o{ HistorialClase : "cambios de estado"
+    Escuela ||--o{ Tema : ""
+    Tema ||--o{ Pregunta : agrupa
+    Pregunta ||--o{ Opcion : "una correcta"
+    Intento }o--o{ Pregunta : "M2M por Respuesta"
+    Usuario ||--o{ Intento : presenta
 ```
 
-1. Agrega `"citas"` a `INSTALLED_APPS`, en "Apps locales".
-2. Crea `citas/urls.py` e inclúyelo en `config/urls.py`, antes de la línea de `paginas.urls`:
+- **Membresía** es la tabla intermedia de la relación muchos a muchos entre usuarios y escuelas, con el rol: así un usuario es alumno en una escuela e instructor en otra.
+- **Compra** copia el precio y las clases del paquete: si el paquete cambia después, lo comprado no.
+- **Clase** guarda la transmisión que pagó el alumno; el vehículo asignado siempre es de ese tipo.
+- **Intento** y **Pregunta** se unen por **Respuesta**, que guarda el orden y la opción elegida.
+- Los objetos privados usan UUID en sus URL; las escuelas, su slug (`/o/autoescuela-centro/...`).
 
-   ```python
-   path("citas/", include("citas.urls")),
-   ```
+### Aislamiento entre escuelas
 
-3. Las plantillas van en `plantillas/citas/` y extienden `_base.html`. Los enlaces del menú van en `plantillas/_base.html`, en la lista marcada.
-4. Registra tus modelos en `citas/admin.py`.
+Está resuelto en un solo lugar: `escuelas/mixins.py`. Toda vista bajo `/o/<slug>/` hereda `MiembroEscuelaMixin`, que responde 404 si no eres miembro y 403 si tu rol no está en `roles`, y filtra `get_queryset()` por la escuela. Un objeto de otra escuela responde 404 aunque se conozca su UUID.
 
-### Permisos y su prueba
+### Flujo de una clase
 
-Ocultar un botón no protege nada. Protege cada vista con un permiso (o con `UserPassesTestMixin` para reglas como "solo el dueño") y pruébalo:
-
-```python
-# citas/views.py
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.views.generic import CreateView
-
-from .models import Servicio
-
-
-class VistaNuevoServicio(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
-    model = Servicio
-    fields = ["nombre", "duracion", "precio"]
-    permission_required = "citas.add_servicio"
+```mermaid
+stateDiagram-v2
+    [*] --> Agendada: alumno o recepción
+    Agendada --> Tomada: su instructor o dirección, ya iniciada
+    Agendada --> Cancelada: alumno, recepción o dirección (24 h o más antes)
+    Agendada --> CanceladaTarde: lo mismo con menos de 24 h
+    Agendada --> PorReprogramar: el vehículo entra a mantenimiento
+    PorReprogramar --> Agendada: nueva hora, instructor y vehículo libres
+    PorReprogramar --> Cancelada: sin castigo
 ```
 
-```python
-# citas/tests.py
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
-from django.test import TestCase
-from django.urls import reverse
+Cada cambio queda en `HistorialClase`: quién, cuándo, de qué estado a cuál y un comentario. Una transición inválida enviada a mano se rechaza.
 
+## Pagos, correos, archivos, búsqueda y panel
 
-class PruebasPermisos(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        Usuario = get_user_model()
-        cls.cliente = Usuario.objects.create_user(
-            username="cliente", email="cliente@ejemplo.mx", password="Clave-segura-2026"
-        )
-        cls.personal = Usuario.objects.create_user(
-            username="personal", email="personal@ejemplo.mx", password="Clave-segura-2026"
-        )
-        grupo = Group.objects.create(name="Personal")
-        grupo.permissions.add(Permission.objects.get(codename="add_servicio"))
-        cls.personal.groups.add(grupo)
+- **Stripe Checkout** con tarjeta y OXXO (`clases/pagos.py`). El monto sale del paquete guardado. El webhook verifica la firma; si Stripe repite un evento no se duplica nada (`update()` solo sobre compras pendientes). OXXO queda pendiente hasta `async_payment_succeeded`.
+- **Correos en texto y HTML:** invitación, escuela revisada, pago confirmado, clase agendada, clase cancelada y clase por reprogramar.
+- **Archivos:** logos y fotos con miniatura generada con Pillow; tarjeta de circulación validada como PDF de verdad (extensión, tamaño y primeros bytes).
+- **Búsqueda:** directorio público (`/directorio/`) y lista de clases, sin acentos (`unaccent`), con filtros combinables y paginación que los conserva.
+- **Panel de indicadores** por mes para dirección: ingresos, clases por estado, por instructor y uso de cada vehículo, con `annotate` y `aggregate`.
+- **Rendimiento:** `assertNumQueries` en todas las listas, índices en lo que se filtra y el directorio en caché con Redis; la caché se invalida con señales al cambiar escuelas, paquetes o vehículos.
 
-    def test_cliente_no_agrega_servicios(self):
-        self.client.force_login(self.cliente)
-        respuesta = self.client.get(reverse("nuevo_servicio"))
-        self.assertEqual(respuesta.status_code, 403)
+## Desarrollo
 
-    def test_personal_agrega_servicios(self):
-        self.client.force_login(self.personal)
-        respuesta = self.client.get(reverse("nuevo_servicio"))
-        self.assertEqual(respuesta.status_code, 200)
+```
+$ cp .env.ejemplo .env
+$ python3 -c "import secrets; print(secrets.token_urlsafe(50))"   # pégala en SECRET_KEY
+$ docker compose up -d --build
+$ docker compose exec web python manage.py migrate
+$ docker compose exec web python manage.py crear_grupos
+$ docker compose exec web python manage.py createsuperuser
 ```
 
-Los grupos de tu proyecto créalos en el sitio de administración, tanto en tu computadora como en el servidor.
+Abre http://127.0.0.1:8000/. Los correos aparecen en `docker compose logs web`.
 
-### Imágenes y archivos
+**Datos de ejemplo.** Registra una escuela desde el sitio, apruébala en *Por aprobar* y carga sus paquetes, cinco vehículos con foto y tarjeta, y 18 preguntas del examen:
 
-`MEDIA_URL`, `MEDIA_ROOT` y Pillow ya están configurados. Agrega el `ImageField` o `FileField` a tu modelo, con `upload_to` y un validador de tamaño, y usa `enctype="multipart/form-data"` en el formulario (tema 4.5).
+```
+$ docker compose exec web python manage.py cargar_demo autoescuela-centro
+```
 
-## Publicación
+**Stripe en tu computadora.** Pon tus llaves de prueba en `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` y agrega `COMPOSE_PROFILES=stripe` al `.env`: se levanta Stripe CLI y reenvía los eventos a `/pagos/webhook/`.
 
-Sigue el tema 4.11 con estos cambios:
+### Pruebas
 
-1. **DNS:** agrega a tu zona el registro de tu proyecto, por ejemplo `citas IN A <ip-de-tu-servidor>`.
-2. **Carpeta:** `/srv/<tu-proyecto>`, con su propio `sftp.json` (`remotePath`), igual que la Librería.
-3. **Puertos:** `compose.prod.yaml` usa `127.0.0.1:8020` para Django y `127.0.0.1:8021` para los archivos subidos, para no chocar con la Librería (8010 y 8011). Si ya los usas, cámbialos con `PUERTO_WEB` y `PUERTO_MEDIA` en el `.env`.
-4. **.env del servidor:** como el de la Librería, con `COMPOSE_FILE=compose.prod.yaml`, `DEBUG=False`, claves nuevas, tu `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`, `ALLAUTH_TRUSTED_PROXY_COUNT=1`, `ADMIN_URL`, `ADMINS` y el correo de OCI. Luego `chmod 600 .env`.
-5. **Arranque:** `docker compose up -d --build`, `migrate` y `createsuperuser`.
-6. **Nginx:** `/etc/nginx/conf.d/<tu-proyecto>.conf`:
+```
+$ docker compose exec web python manage.py test
+```
 
-   ```nginx
-   server {
-       listen 80;
-       server_name citas.tu-zona;
+Cada vista protegida se prueba con cada rol y con un usuario anónimo, el aislamiento entre escuelas, cada regla con sus casos límite (horas que se tocan, exactamente 24 h, el último intento, doble envío, datos alterados) y el webhook, incluido el evento repetido. GitHub Actions las corre con cada `git push`.
 
-       client_max_body_size 3M;
+## Producción
 
-       location /media/ {
-           proxy_pass http://127.0.0.1:8021;
-       }
+En el servidor de OCI, en `/srv/escuelas-manejo` (puertos 8020 y 8021):
 
-       location / {
-           proxy_pass http://127.0.0.1:8020;
-           proxy_set_header Host $host;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-           proxy_set_header X-Forwarded-Proto $scheme;
-       }
-   }
-   ```
+```
+$ bash deploy/preparar_env.sh volante.22130836.fs2.jcarlos19.com   # .env con claves nuevas
+$ bash deploy/poner_variable.sh STRIPE_SECRET_KEY                   # pide el valor sin mostrarlo
+$ bash deploy/poner_variable.sh STRIPE_WEBHOOK_SECRET
+$ docker compose up -d --build
+$ docker compose exec web python manage.py migrate
+$ docker compose exec web python manage.py crear_grupos
+$ docker compose exec web python manage.py createsuperuser
+```
 
-   `sudo nginx -t`, `sudo systemctl reload nginx` y `sudo certbot --nginx -d citas.tu-zona`.
-7. **HTTPS:** activa en el `.env` `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`, aplica con `docker compose up -d` y revisa con `docker compose exec web python manage.py check --deploy` (solo deben quedar W005 y W021).
+Nginx con `deploy/volante.conf` y `certbot --nginx`; después se activan en el `.env` `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`, y `check --deploy` solo deja W005 y W021. Los errores llegan por correo a `ADMINS`. PostgreSQL tiene healthcheck y Django espera a que esté listo.
 
-Cada actualización: pruebas, commit y push en tu computadora; sincroniza por SFTP; en el servidor, `docker compose up -d --build` y `migrate`.
+**Respaldo diario con cron** (`deploy/respaldar.sh`, base de datos y archivos, 7 días):
 
-## Antes de exponer
+```
+$ cp deploy/respaldar.sh ~/respaldar-volante.sh
+$ (crontab -l 2>/dev/null; grep -v "^#" deploy/crontab) | crontab -
+```
 
-- Comprueba que el último commit tiene la palomita verde de GitHub Actions.
-- Revisa todo en el sitio publicado, con un usuario de cada rol y datos de ejemplo con imágenes.
-- Repasa la rúbrica del proyecto.
+**Restaurar** (primero respalda lo actual):
+
+```
+$ bash deploy/restaurar.sh ~/respaldos-volante/volante-AAAA-MM-DD.sql.gz ~/respaldos-volante/media-AAAA-MM-DD.tgz
+```
+
+Cada actualización: pruebas, commit y push; en el servidor `git pull`, `docker compose up -d --build` y `migrate`.
+
+## Créditos de las fotos de ejemplo
+
+Las fotos de `clases/datos/vehiculos/` vienen de Wikimedia Commons, reducidas a 1280 px, y se usan con su licencia:
+
+| Vehículo | Foto | Autor | Licencia |
+|---|---|---|---|
+| Nissan Versa | [2020 Nissan Versa SR front NYIAS 2019](https://commons.wikimedia.org/wiki/File:2020_Nissan_Versa_SR_front_NYIAS_2019.jpg) | Kevauto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Chevrolet Aveo | [CHEVROLET AVEO SEDAN (T300)](https://commons.wikimedia.org/wiki/File:CHEVROLET_AVEO_SEDAN_(T300).jpg) | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| Volkswagen Vento | [2022 Volkswagen Vento 2.0 GLI](https://commons.wikimedia.org/wiki/File:2022_Volkswagen_Vento_2.0_GLI.jpg) | Maxi-Napo-99 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| Kia Rio | [Kia Rio4 1.4 EX sedan 2023](https://commons.wikimedia.org/wiki/File:Kia_Rio4_1.4_EX_sedan_2023.jpg) | RL GNZLZ | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| Toyota Yaris | [Toyota Yaris 1.5E Sedan 2021](https://commons.wikimedia.org/wiki/File:Toyota_Yaris_1.5E_Sedan_2021_(52677028712).jpg) | RL GNZLZ from Chile | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+
+Las tarjetas de circulación de ejemplo dicen "documento de ejemplo, sin validez oficial".

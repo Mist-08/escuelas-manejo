@@ -9,8 +9,10 @@ services:
     volumes:
       - media:/code/media
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
   media:
     image: nginx:1.29-alpine
@@ -28,6 +30,12 @@ services:
       - postgres_data:/var/lib/postgresql
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    healthcheck:
+      # Django no arranca hasta que PostgreSQL acepta conexiones.
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
