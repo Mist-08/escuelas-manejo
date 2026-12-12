@@ -1,12 +1,15 @@
-<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+<div class="d-flex align-items-center gap-3 mb-2">
   {% if escuela.miniatura %}
     <img src="{{ escuela.miniatura.url }}" alt="" width="56" height="56" class="rounded object-fit-cover">
   {% endif %}
-  <div class="me-auto">
+  <div>
     <h1 class="h3 mb-0">{{ escuela }}</h1>
     <span class="badge text-bg-secondary">{{ membresia.get_rol_display }}</span>
   </div>
-  <ul class="nav nav-pills">
+</div>
+{# En el celular el menú se desliza de lado en lugar de ocupar varias líneas. #}
+<nav class="mb-4 border-bottom" aria-label="Menú de la escuela">
+  <ul class="nav nav-pills flex-nowrap overflow-x-auto text-nowrap pb-2">
     <li class="nav-item">
       <a class="nav-link{% if request.resolver_match.url_name == 'panel_escuela' %} active{% endif %}"
          href="{% url 'panel_escuela' escuela.slug %}">Inicio</a>
@@ -52,4 +55,4 @@
       </li>
     {% endif %}
   </ul>
-</div>
+</nav>
