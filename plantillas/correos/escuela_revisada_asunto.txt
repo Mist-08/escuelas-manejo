@@ -1,0 +1,1 @@
+{{ escuela }}: {% if escuela.estado == "aprobada" %}aprobada{% else %}no aprobada{% endif %}

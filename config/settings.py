@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     # Apps locales
     "cuentas",
     "paginas",
+    "escuelas",
 ]
 
 MIDDLEWARE = [
@@ -162,6 +163,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "cuentas.UsuarioPersonalizado"
 
+LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "inicio"
 

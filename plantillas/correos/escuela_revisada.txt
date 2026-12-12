@@ -1,0 +1,10 @@
+{% autoescape off %}Hola:
+
+{% if escuela.estado == "aprobada" %}La plataforma aprobó {{ escuela }}. Ya puedes invitar a tu personal y a tus alumnos:
+{{ url }}{% else %}La plataforma no aprobó {{ escuela }}.
+
+Motivo: {{ escuela.motivo_rechazo }}{% endif %}
+
+Saludos,
+El equipo de Volante
+{% endautoescape %}

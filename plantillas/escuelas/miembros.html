@@ -1,0 +1,54 @@
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Miembros · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h2 class="h5">Miembros</h2>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Correo</th><th>Rol</th><th>Desde</th></tr></thead>
+          <tbody>
+            {% for m in membresias %}
+              <tr>
+                <td>{{ m.usuario.email }}</td>
+                <td>{{ m.get_rol_display }}</td>
+                <td>{{ m.desde|date:"j M Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if invitaciones %}
+        <h2 class="h5 mt-3">Invitaciones pendientes</h2>
+        <ul class="list-group">
+          {% for invitacion in invitaciones %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ invitacion.correo }} · {{ invitacion.get_rol_display }}</span>
+              {% if invitacion.vencida %}
+                <span class="badge text-bg-secondary">Vencida</span>
+              {% else %}
+                <small class="text-body-secondary">Vence el {{ invitacion.vence|date:"j M" }}</small>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5">Invitar por correo</h2>
+          <form method="post" action="{% url 'invitar' escuela.slug %}">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-primary w-100">Enviar invitación</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock contenido %}

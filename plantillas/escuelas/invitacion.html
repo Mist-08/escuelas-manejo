@@ -1,0 +1,27 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Invitación a {{ invitacion.escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <h1 class="h4">Invitación a {{ invitacion.escuela }}</h1>
+          <p>
+            {{ invitacion.invitada_por.email }} te invitó a unirte como
+            <strong>{{ invitacion.get_rol_display|lower }}</strong>.
+          </p>
+          {% if problema %}
+            <div class="alert alert-warning mb-0">{{ problema }}</div>
+          {% else %}
+            <form method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary">Aceptar invitación</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock contenido %}

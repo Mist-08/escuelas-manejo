@@ -1,0 +1,55 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Mis escuelas{% endblock titulo %}
+
+{% block contenido %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Mis escuelas</h1>
+    <a href="{% url 'registrar_escuela' %}" class="btn btn-primary">Registrar una escuela</a>
+  </div>
+
+  {% if membresias %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      {% for membresia in membresias %}
+        <div class="col">
+          <a href="{{ membresia.escuela.get_absolute_url }}" class="card h-100 text-decoration-none">
+            <div class="card-body d-flex gap-3 align-items-center">
+              {% if membresia.escuela.miniatura %}
+                <img src="{{ membresia.escuela.miniatura.url }}" alt="" width="64" height="64"
+                     class="rounded object-fit-cover" loading="lazy">
+              {% endif %}
+              <div>
+                <h2 class="h5 card-title mb-1">{{ membresia.escuela }}</h2>
+                <span class="badge text-bg-secondary">{{ membresia.get_rol_display }}</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-body-secondary">
+      Todavía no perteneces a ninguna escuela. Abre la invitación que te enviaron por correo
+      o registra la tuya.
+    </p>
+  {% endif %}
+
+  {% if en_revision %}
+    <h2 class="h5 mt-4">Registradas por ti</h2>
+    <ul class="list-group">
+      {% for escuela in en_revision %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>
+            {{ escuela }}
+            {% if escuela.motivo_rechazo %}
+              <small class="d-block text-body-secondary">Motivo: {{ escuela.motivo_rechazo }}</small>
+            {% endif %}
+          </span>
+          <span class="badge {% if escuela.estado == 'rechazada' %}text-bg-danger{% else %}text-bg-warning{% endif %}">
+            {{ escuela.get_estado_display }}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock contenido %}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <h1 style="color: #24467b; font-size: 22px;">Te invitaron a {{ invitacion.escuela }}</h1>
+  <p>Hola:</p>
+  <p>{{ invitacion.invitada_por.email }} te invitó a unirte a <strong>{{ invitacion.escuela }}</strong>
+     en Volante como <strong>{{ invitacion.get_rol_display|lower }}</strong>.</p>
+  <p>
+    <a href="{{ url }}"
+       style="background: #0d6efd; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none;">
+      Aceptar invitación
+    </a>
+  </p>
+  <p style="color: #64748b; font-size: 13px;">Inicia sesión o crea tu cuenta con este mismo correo.
+     El enlace sirve una sola vez y vence el {{ invitacion.vence|date:"j \d\e F \a \l\a\s H:i" }}.</p>
+  <p>Saludos,<br>El equipo de Volante</p>
+</body>
+</html>

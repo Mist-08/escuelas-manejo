@@ -1,0 +1,21 @@
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+  {% if escuela.miniatura %}
+    <img src="{{ escuela.miniatura.url }}" alt="" width="56" height="56" class="rounded object-fit-cover">
+  {% endif %}
+  <div class="me-auto">
+    <h1 class="h3 mb-0">{{ escuela }}</h1>
+    <span class="badge text-bg-secondary">{{ membresia.get_rol_display }}</span>
+  </div>
+  <ul class="nav nav-pills">
+    <li class="nav-item">
+      <a class="nav-link{% if request.resolver_match.url_name == 'panel_escuela' %} active{% endif %}"
+         href="{% url 'panel_escuela' escuela.slug %}">Inicio</a>
+    </li>
+    {% if membresia.rol == "direccion" or membresia.rol == "recepcion" %}
+      <li class="nav-item">
+        <a class="nav-link{% if request.resolver_match.url_name == 'miembros' %} active{% endif %}"
+           href="{% url 'miembros' escuela.slug %}">Miembros</a>
+      </li>
+    {% endif %}
+  </ul>
+</div>

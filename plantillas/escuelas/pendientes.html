@@ -1,0 +1,37 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Escuelas por aprobar{% endblock titulo %}
+
+{% block contenido %}
+  <h1 class="h3">Escuelas por aprobar</h1>
+  {% for escuela in escuelas %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex gap-3">
+          {% if escuela.miniatura %}
+            <img src="{{ escuela.miniatura.url }}" alt="" width="72" height="72" class="rounded object-fit-cover">
+          {% endif %}
+          <div>
+            <h2 class="h5 mb-1">{{ escuela }}</h2>
+            <p class="mb-1">{{ escuela.direccion }} · {{ escuela.telefono }}</p>
+            <p class="mb-1 text-body-secondary">Registrada por {{ escuela.dueno.email }} el {{ escuela.creada|date:"j M Y, H:i" }}</p>
+            {% if escuela.descripcion %}<p class="mb-0">{{ escuela.descripcion }}</p>{% endif %}
+          </div>
+        </div>
+        <form method="post" action="{% url 'decidir_escuela' escuela.pk %}" class="row g-2 mt-2">
+          {% csrf_token %}
+          <div class="col-md">
+            <input type="text" name="motivo" maxlength="200" class="form-control"
+                   placeholder="Motivo (obligatorio para rechazar)" aria-label="Motivo">
+          </div>
+          <div class="col-auto">
+            <button name="decision" value="aprobar" class="btn btn-success">Aprobar</button>
+            <button name="decision" value="rechazar" class="btn btn-outline-danger">Rechazar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-body-secondary">No hay escuelas esperando revisión.</p>
+  {% endfor %}
+{% endblock contenido %}
