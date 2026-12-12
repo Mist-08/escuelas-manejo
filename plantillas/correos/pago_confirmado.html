@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <h1 style="color: #24467b; font-size: 22px;">Pago confirmado</h1>
+  <p>Hola:</p>
+  <p>Recibimos tu pago de <strong>${{ compra.precio }} MXN</strong>{% if compra.metodo == "oxxo" %} en OXXO{% endif %}
+     por el paquete <strong>{{ compra.paquete.nombre }}</strong> de {{ escuela }}.</p>
+  <ul>
+    {% if compra.clases_practicas %}<li>{{ compra.clases_practicas }} clases prácticas en vehículo {{ compra.get_tipo_vehiculo_display|lower }}</li>{% endif %}
+    {% if compra.clases_teoricas %}<li>{{ compra.clases_teoricas }} clases teóricas</li>{% endif %}
+  </ul>
+  <p>
+    <a href="{{ url }}"
+       style="background: #0d6efd; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none;">
+      Agendar mis clases
+    </a>
+  </p>
+  <p>Saludos,<br>El equipo de Volante</p>
+</body>
+</html>

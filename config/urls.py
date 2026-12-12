@@ -3,9 +3,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from clases.pagos import webhook_stripe
+
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path("cuentas/", include("allauth.urls")),
+    path("pagos/webhook/", webhook_stripe, name="webhook_stripe"),
     path("o/<slug:slug>/examen/", include("examen.urls")),
     path("o/<slug:slug>/", include("clases.urls")),
     path("", include("escuelas.urls")),

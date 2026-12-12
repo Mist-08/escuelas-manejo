@@ -153,6 +153,11 @@ class Compra(models.Model):
     estado = models.CharField(
         max_length=10, choices=Estado.choices, default=Estado.PENDIENTE, db_index=True
     )
+    class Metodo(models.TextChoices):
+        TARJETA = "tarjeta", "Tarjeta"
+        OXXO = "oxxo", "OXXO"
+
+    metodo = models.CharField("método de pago", max_length=10, choices=Metodo.choices, blank=True)
     sesion_stripe = models.CharField(max_length=255, blank=True, db_index=True)
     creada = models.DateTimeField(auto_now_add=True)
     pagada = models.DateTimeField(null=True, blank=True)
@@ -172,6 +177,9 @@ class Compra(models.Model):
 
     def __str__(self):
         return f"{self.paquete.nombre} · {self.alumno}"
+
+    def get_absolute_url(self):
+        return reverse("detalle_compra", kwargs={"slug": self.escuela.slug, "pk": self.pk})
 
 
 class Clase(models.Model):

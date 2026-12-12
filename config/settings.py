@@ -201,8 +201,10 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 # Correo
-EMAIL_BACKEND = env.str(
-    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+# `or`: en .env.ejemplo estas variables vienen vacías, y vacías también deben usar el valor
+# de desarrollo (con default= solo se usaría si la variable no existiera).
+EMAIL_BACKEND = (
+    env.str("EMAIL_BACKEND", default="") or "django.core.mail.backends.console.EmailBackend"
 )
 EMAIL_HOST = env.str("EMAIL_HOST", default="")
 EMAIL_PORT = env.int("EMAIL_PORT", default=465)
@@ -210,8 +212,8 @@ EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=True)
 EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env.str("EMAIL_HOST_PASSWORD", default="")
 EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = env.str(
-    "DEFAULT_FROM_EMAIL", default="Volante <no-responder@localhost>"
+DEFAULT_FROM_EMAIL = (
+    env.str("DEFAULT_FROM_EMAIL", default="") or "Volante <no-responder@localhost>"
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_SUBJECT_PREFIX = "[Volante] "
@@ -221,6 +223,10 @@ ADMIN_URL = env.str("ADMIN_URL", default="admin/")
 
 # Dirección pública del sitio, para los enlaces de los correos que no salen de una petición.
 SITIO_URL = env.str("SITIO_URL", default="http://127.0.0.1:8000")
+
+# Stripe (modo de prueba)
+STRIPE_SECRET_KEY = env.str("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env.str("STRIPE_WEBHOOK_SECRET", default="")
 
 # Formularios con Bootstrap
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"

@@ -1,0 +1,1 @@
+{% if compra.estado == "pagada" %}<span class="badge text-bg-success">Pagada</span>{% elif compra.estado == "pendiente" %}<span class="badge text-bg-warning">{% if compra.metodo == "oxxo" %}Pendiente de pago en OXXO{% else %}Pendiente de pago{% endif %}</span>{% else %}<span class="badge text-bg-secondary">Cancelada</span>{% endif %}

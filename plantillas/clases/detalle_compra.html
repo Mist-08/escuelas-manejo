@@ -1,0 +1,40 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Compra · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h2 class="h4">{{ compra.paquete.nombre }}</h2>
+            {% include "clases/_estado_compra.html" %}
+          </div>
+          <dl class="row mb-0">
+            <dt class="col-sm-5">Monto</dt><dd class="col-sm-7">${{ compra.precio }} MXN</dd>
+            {% if compra.clases_teoricas %}<dt class="col-sm-5">Clases teóricas</dt><dd class="col-sm-7">{{ compra.clases_teoricas }}</dd>{% endif %}
+            {% if compra.clases_practicas %}<dt class="col-sm-5">Clases prácticas</dt><dd class="col-sm-7">{{ compra.clases_practicas }} · {{ compra.get_tipo_vehiculo_display }}</dd>{% endif %}
+            {% if membresia.rol != "alumno" %}<dt class="col-sm-5">Alumno</dt><dd class="col-sm-7">{{ compra.alumno.email }}</dd>{% endif %}
+            <dt class="col-sm-5">Fecha</dt><dd class="col-sm-7">{{ compra.creada|date:"j M Y, H:i" }}</dd>
+            {% if compra.pagada %}<dt class="col-sm-5">Pagada</dt><dd class="col-sm-7">{{ compra.pagada|date:"j M Y, H:i" }}{% if compra.metodo %} · {{ compra.get_metodo_display }}{% endif %}</dd>{% endif %}
+          </dl>
+        </div>
+      </div>
+      {% if compra.estado == "pendiente" %}
+        {% if compra.metodo == "oxxo" %}
+          <div class="alert alert-warning mt-3">
+            Tu ficha de OXXO está lista (Stripe también te la envió por correo). Paga en cualquier OXXO
+            antes de que venza; tus clases se activan en cuanto Stripe confirme el pago.
+          </div>
+        {% elif request.GET.session_id %}
+          <div class="alert alert-info mt-3">Estamos esperando la confirmación de Stripe. Actualiza la página en unos segundos.</div>
+        {% endif %}
+      {% elif compra.estado == "pagada" and membresia.rol == "alumno" %}
+        <div class="alert alert-success mt-3">Pago confirmado. <a href="{% url 'agendar' escuela.slug %}">Agenda tus clases</a>.</div>
+      {% endif %}
+      <a href="{% url 'compras' escuela.slug %}" class="btn btn-link px-0 mt-2">Volver a las compras</a>
+    </div>
+  </div>
+{% endblock contenido %}

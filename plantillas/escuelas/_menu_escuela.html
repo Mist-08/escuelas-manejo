@@ -19,6 +19,12 @@
       <a class="nav-link{% if 'paquete' in request.resolver_match.url_name %} active{% endif %}"
          href="{% url 'paquetes' escuela.slug %}">Paquetes</a>
     </li>
+    {% if membresia.rol != "instructor" %}
+      <li class="nav-item">
+        <a class="nav-link{% if request.resolver_match.url_name in 'compras detalle_compra' %} active{% endif %}"
+           href="{% url 'compras' escuela.slug %}">Compras</a>
+      </li>
+    {% endif %}
     <li class="nav-item">
       <a class="nav-link{% if request.resolver_match.url_name in 'examen intento preguntas nueva_pregunta editar_pregunta' %} active{% endif %}"
          href="{% url 'examen' escuela.slug %}">Examen</a>

@@ -167,3 +167,18 @@ class PruebasRedesSociales(TestCase):
         )
         respuesta = self.client.get(reverse("account_login"))
         self.assertContains(respuesta, "Continuar con GitHub")
+
+
+class PruebasConfiguracionDeCorreo(TestCase):
+    def test_variables_vacias_usan_los_valores_de_desarrollo(self):
+        """Con EMAIL_BACKEND= vacío (como en .env.ejemplo) el correo no debe romperse."""
+        import importlib
+        from unittest.mock import patch as parchar
+
+        import config.settings as ajustes
+
+        with parchar.dict("os.environ", {"EMAIL_BACKEND": "", "DEFAULT_FROM_EMAIL": ""}):
+            recargados = importlib.reload(ajustes)
+            self.assertEqual(recargados.EMAIL_BACKEND, "django.core.mail.backends.console.EmailBackend")
+            self.assertEqual(recargados.DEFAULT_FROM_EMAIL, "Volante <no-responder@localhost>")
+        importlib.reload(ajustes)

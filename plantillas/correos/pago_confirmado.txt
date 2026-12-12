@@ -1,0 +1,13 @@
+{% autoescape off %}Hola:
+
+Recibimos tu pago de ${{ compra.precio }} MXN{% if compra.metodo == "oxxo" %} en OXXO{% endif %} por el paquete {{ compra.paquete.nombre }} de {{ escuela }}.
+{% if compra.clases_practicas %}
+Ya tienes {{ compra.clases_practicas }} clases prácticas más en vehículo {{ compra.get_tipo_vehiculo_display|lower }}.{% endif %}{% if compra.clases_teoricas %}
+Clases teóricas incluidas: {{ compra.clases_teoricas }}.{% endif %}
+
+Agenda tus clases aquí:
+{{ url }}
+
+Saludos,
+El equipo de Volante
+{% endautoescape %}

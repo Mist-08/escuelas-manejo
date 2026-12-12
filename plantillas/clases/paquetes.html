@@ -26,6 +26,21 @@
             </ul>
             {% if paquete.descripcion %}<p class="text-body-secondary mb-0">{{ paquete.descripcion }}</p>{% endif %}
           </div>
+          {% if membresia.rol == "alumno" %}
+            <div class="card-footer">
+              <form method="post" action="{% url 'comprar_paquete' escuela.slug paquete.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                {% if paquete.clases_practicas %}
+                  <select name="tipo_vehiculo" class="form-select" required aria-label="Transmisión para las prácticas">
+                    <option value="">Transmisión…</option>
+                    <option value="estandar">Estándar</option>
+                    <option value="automatico">Automático</option>
+                  </select>
+                {% endif %}
+                <button type="submit" class="btn btn-primary text-nowrap">Comprar</button>
+              </form>
+            </div>
+          {% endif %}
           {% if membresia.rol == "direccion" %}
             <div class="card-footer d-flex justify-content-between align-items-center">
               {% if not paquete.activo %}<span class="badge text-bg-secondary">Inactivo</span>{% else %}<span></span>{% endif %}

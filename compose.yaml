@@ -10,6 +10,17 @@ services:
     depends_on:
       - db
       - redis
+  stripe:
+    # Solo con COMPOSE_PROFILES=stripe en el .env: reenvía a Django los eventos de Stripe.
+    image: stripe/stripe-cli:v1.53.1
+    profiles: ["stripe"]
+    command: >-
+      listen --forward-to web:8000/pagos/webhook/
+      --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired
+    environment:
+      - STRIPE_API_KEY=${STRIPE_SECRET_KEY}
+    depends_on:
+      - web
   redis:
     image: redis:8
   db:
