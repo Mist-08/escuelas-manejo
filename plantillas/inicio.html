@@ -3,7 +3,8 @@
 {% block titulo %}Inicio{% endblock titulo %}
 
 {% block contenido %}
-  <h1>Mi proyecto</h1>
+  <h1>Volante</h1>
+  <p class="lead">Clases de manejo, instructores y autos en un solo lugar.</p>
   {% if user.is_authenticated %}
     <p>Hola, {{ user.email }}. Qué bueno verte de nuevo.</p>
   {% else %}
