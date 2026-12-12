@@ -1,0 +1,32 @@
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Pregunta · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h2 class="h4">{% if object %}Editar pregunta{% else %}Nueva pregunta{% endif %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <h3 class="h6 mt-3">Opciones <small class="text-body-secondary">(marca la correcta)</small></h3>
+        {{ opciones.management_form }}
+        {% for error in opciones.non_form_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        {% for opcion in opciones %}
+          {{ opcion.id }}
+          <div class="input-group mb-2">
+            <div class="input-group-text">
+              {{ opcion.correcta }}
+            </div>
+            <input type="text" name="{{ opcion.texto.html_name }}" value="{{ opcion.texto.value|default_if_none:'' }}"
+                   maxlength="200" class="form-control" aria-label="Opción {{ forloop.counter }}">
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'preguntas' escuela.slug %}" class="btn btn-link">Cancelar</a>
+      </form>
+    </div>
+  </div>
+{% endblock contenido %}

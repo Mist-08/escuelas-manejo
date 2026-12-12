@@ -1,0 +1,83 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Examen teórico · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0">Examen teórico</h2>
+    {% if membresia.rol == "direccion" or membresia.rol == "instructor" %}
+      <a href="{% url 'preguntas' escuela.slug %}" class="btn btn-outline-primary">Banco de preguntas</a>
+    {% endif %}
+  </div>
+
+  {% if membresia.rol == "alumno" %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <p class="mb-2">
+          {{ por_tema }} preguntas al azar de cada tema · {{ minutos }} minutos · aprueba con {{ minima|floatformat:0 }} ·
+          máximo {{ maximo_intentos }} intentos con {{ horas_entre }} horas entre cada uno.
+        </p>
+        <p class="mb-3 text-body-secondary">Sin aprobar el examen no puedes agendar clases prácticas.</p>
+        {% if en_curso %}
+          <a href="{% url 'intento' escuela.slug en_curso.pk %}" class="btn btn-primary">Continuar mi intento</a>
+        {% elif motivo %}
+          <div class="alert alert-info mb-0">{{ motivo }}</div>
+        {% else %}
+          <form method="post" action="{% url 'iniciar_intento' escuela.slug %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Empezar intento {{ intentos|length|add:1 }} de {{ maximo_intentos }}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% if intentos %}
+      <h3 class="h5">Mis intentos</h3>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>#</th><th>Fecha</th><th>Calificación</th><th>Resultado</th></tr></thead>
+          <tbody>
+            {% for intento in intentos %}
+              <tr>
+                <td><a href="{% url 'intento' escuela.slug intento.pk %}">{{ intento.numero }}</a></td>
+                <td>{{ intento.inicio|date:"j M Y, H:i" }}</td>
+                <td>{% if intento.entregado %}{{ intento.calificacion }}{% else %}—{% endif %}</td>
+                <td>
+                  {% if intento.aprobado %}<span class="badge text-bg-success">Aprobado</span>
+                  {% elif intento.en_curso %}<span class="badge text-bg-primary">En curso</span>
+                  {% elif intento.vencido_sin_entregar %}<span class="badge text-bg-secondary">Sin entregar</span>
+                  {% else %}<span class="badge text-bg-danger">No aprobado</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% else %}
+    <h3 class="h5">Resultados de los alumnos</h3>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Alumno</th><th>Intento</th><th>Fecha</th><th>Calificación</th><th>Resultado</th></tr></thead>
+        <tbody>
+          {% for intento in resultados %}
+            <tr>
+              <td>{{ intento.alumno.email }}</td>
+              <td>{{ intento.numero }}</td>
+              <td>{{ intento.inicio|date:"j M Y, H:i" }}</td>
+              <td>{% if intento.entregado %}{{ intento.calificacion }}{% else %}—{% endif %}</td>
+              <td>
+                {% if intento.aprobado %}<span class="badge text-bg-success">Aprobado</span>
+                {% elif intento.en_curso %}<span class="badge text-bg-primary">En curso</span>
+                {% elif intento.vencido_sin_entregar %}<span class="badge text-bg-secondary">Sin entregar</span>
+                {% else %}<span class="badge text-bg-danger">No aprobado</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-body-secondary">Ningún alumno ha presentado el examen.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock contenido %}
