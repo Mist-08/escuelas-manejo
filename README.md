@@ -18,6 +18,10 @@ Las escuelas de manejo agendan clases por teléfono, se les cruzan instructores 
 | Instructor | membresía | Ve sus clases, las marca como tomadas, escribe preguntas del examen. |
 | Alumno | membresía | Compra paquetes, presenta el examen, agenda, cancela y reprograma sus clases. |
 
+### Nombre visible y privacidad
+
+El registro pide nombre y apellidos, y cada quien los cambia en **Mi perfil** (`/cuentas/perfil/`). En todo el sitio y en los correos se muestra ese nombre (`UsuarioPersonalizado.nombre_visible`); quien todavía no lo tiene ve un aviso para agregarlo, y mientras tanto se muestra su nombre de usuario, nunca su correo. El correo solo lo ven dirección y recepción (Miembros, Instructores, al agendar por un alumno) y la plataforma al aprobar escuelas.
+
 Cualquier usuario registra una escuela; queda pendiente hasta que la plataforma la aprueba. El dueño invita a su personal y a sus alumnos por correo con un enlace de un solo uso que vence a los 7 días. Un usuario puede pertenecer a varias escuelas con roles distintos.
 
 ## Reglas del tema y dónde se cumplen
