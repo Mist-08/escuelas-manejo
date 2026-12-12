@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import pagos, views
+from . import pagos, panel, views
 
 urlpatterns = [
     path("paquetes/", views.VistaPaquetes.as_view(), name="paquetes"),
@@ -33,4 +33,8 @@ urlpatterns += [
     path("paquetes/<uuid:pk>/comprar/", pagos.VistaComprarPaquete.as_view(), name="comprar_paquete"),
     path("compras/", pagos.VistaCompras.as_view(), name="compras"),
     path("compras/<uuid:pk>/", pagos.VistaDetalleCompra.as_view(), name="detalle_compra"),
+]
+
+urlpatterns += [
+    path("indicadores/", panel.VistaIndicadores.as_view(), name="indicadores"),
 ]

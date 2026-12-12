@@ -35,6 +35,12 @@
            href="{% url 'vehiculos' escuela.slug %}">Vehículos</a>
       </li>
     {% endif %}
+    {% if membresia.rol == "direccion" %}
+      <li class="nav-item">
+        <a class="nav-link{% if request.resolver_match.url_name == 'indicadores' %} active{% endif %}"
+           href="{% url 'indicadores' escuela.slug %}">Indicadores</a>
+      </li>
+    {% endif %}
     {% if membresia.rol == "direccion" or membresia.rol == "recepcion" %}
       <li class="nav-item">
         <a class="nav-link{% if request.resolver_match.url_name == 'instructores' %} active{% endif %}"

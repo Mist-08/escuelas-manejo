@@ -1,0 +1,64 @@
+{% extends "_base.html" %}
+{% load cache %}
+
+{% block titulo %}Escuelas de manejo{% endblock titulo %}
+
+{% block contenido %}
+  <h1 class="h3">Encuentra tu escuela de manejo</h1>
+  <form method="get" class="row g-2 mb-4" role="search">
+    <div class="col-md-4">
+      <input type="search" name="q" value="{{ request.GET.q }}" class="form-control"
+             placeholder="Nombre, colonia o paquete" aria-label="Buscar">
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="transmision" class="form-select" aria-label="Transmisión">
+        <option value="">Cualquier transmisión</option>
+        {% for valor, texto in transmisiones %}<option value="{{ valor }}"{% if request.GET.transmision == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="tipo" class="form-select" aria-label="Tipo de paquete">
+        <option value="">Cualquier paquete</option>
+        {% for valor, texto in tipos %}<option value="{{ valor }}"{% if request.GET.tipo == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <input type="number" name="precio_max" value="{{ request.GET.precio_max }}" min="0" step="1"
+             class="form-control" placeholder="Precio máximo" aria-label="Precio máximo">
+    </div>
+    <div class="col-6 col-md-2 d-grid"><button class="btn btn-primary">Buscar</button></div>
+  </form>
+
+  {% cache 3600 directorio version request.GET.urlencode %}
+    <p class="text-body-secondary">{{ paginator.count }} escuela{{ paginator.count|pluralize }}{% if filtrando %} con esos filtros{% endif %}.</p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      {% for escuela in escuelas %}
+        <div class="col">
+          <a href="{% url 'escuela_publica' escuela.slug %}" class="card h-100 text-decoration-none">
+            <div class="card-body d-flex gap-3">
+              {% if escuela.miniatura %}
+                <img src="{{ escuela.miniatura.url }}" alt="" width="72" height="72" class="rounded object-fit-cover flex-shrink-0" loading="lazy">
+              {% endif %}
+              <div>
+                <h2 class="h5 card-title mb-1">{{ escuela.nombre }}</h2>
+                <p class="mb-1 small text-body-secondary">{{ escuela.direccion }}</p>
+                {% if escuela.precio_desde %}<p class="mb-0">Paquetes desde <strong>${{ escuela.precio_desde|floatformat:2 }}</strong></p>{% endif %}
+              </div>
+            </div>
+          </a>
+        </div>
+      {% empty %}
+        <p class="text-body-secondary">No encontramos escuelas con esos filtros.</p>
+      {% endfor %}
+    </div>
+    {% if is_paginated %}
+      <nav aria-label="Páginas" class="mt-4">
+        <ul class="pagination">
+          {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a></li>{% endif %}
+          <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Siguiente</a></li>{% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  {% endcache %}
+{% endblock contenido %}

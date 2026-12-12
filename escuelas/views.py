@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db import transaction
@@ -91,7 +93,32 @@ class VistaDecidirEscuela(LoginRequiredMixin, PermissionRequiredMixin, View):
 
 
 class VistaPanelEscuela(MiembroEscuelaMixin, TemplateView):
+    """Inicio de cada escuela: cada rol ve primero lo que necesita."""
+
     template_name = "escuelas/panel.html"
+
+    def get_context_data(self, **kwargs):
+        from clases import reglas
+        from clases.models import Clase
+        from examen.reglas import aprobo_examen
+
+        contexto = super().get_context_data(**kwargs)
+        usuario, rol = self.request.user, self.membresia.rol
+        proximas = Clase.objects.filter(
+            escuela=self.escuela,
+            estado__in=[Clase.Estado.AGENDADA, Clase.Estado.POR_REPROGRAMAR],
+            inicio__gte=timezone.now() - timedelta(hours=1),
+        ).select_related("alumno", "instructor", "vehiculo")
+        if rol == Rol.ALUMNO:
+            contexto["saldo"] = reglas.saldo(usuario, self.escuela)
+            contexto["aprobo"] = aprobo_examen(usuario, self.escuela)
+            proximas = proximas.filter(alumno=usuario)
+        elif rol == Rol.INSTRUCTOR:
+            proximas = proximas.filter(instructor=usuario)
+        else:
+            contexto["por_reprogramar"] = proximas.filter(estado=Clase.Estado.POR_REPROGRAMAR).count()
+        contexto["proximas"] = proximas.order_by("inicio")[:5]
+        return contexto
 
 
 class VistaMiembros(MiembroEscuelaMixin, ListView):

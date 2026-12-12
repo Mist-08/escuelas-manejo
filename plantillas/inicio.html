@@ -5,6 +5,10 @@
 {% block contenido %}
   <h1>Volante</h1>
   <p class="lead">Clases de manejo, instructores y autos en un solo lugar.</p>
+  <div class="d-flex flex-wrap gap-2 my-3">
+    <a href="{% url 'directorio' %}" class="btn btn-primary">Buscar una escuela</a>
+    <a href="{% url 'registrar_escuela' %}" class="btn btn-outline-primary">Registrar mi escuela</a>
+  </div>
   {% if user.is_authenticated %}
     <p>Hola, {{ user.email }}. Qué bueno verte de nuevo.</p>
   {% else %}

@@ -161,6 +161,18 @@ class VistaClases(MiembroEscuelaMixin, ClasesVisiblesMixin, ListView):
         estado = self.request.GET.get("estado")
         if estado in Clase.Estado.values:
             clases = clases.filter(estado=estado)
+        texto = self.request.GET.get("q", "").strip()
+        if texto:
+            # Sin acentos ni mayúsculas: "jose" encuentra a "José".
+            clases = clases.filter(
+                Q(alumno__email__unaccent__icontains=texto)
+                | Q(alumno__first_name__unaccent__icontains=texto)
+                | Q(alumno__last_name__unaccent__icontains=texto)
+                | Q(instructor__email__unaccent__icontains=texto)
+                | Q(vehiculo__placas__icontains=texto)
+                | Q(vehiculo__marca__unaccent__icontains=texto)
+                | Q(vehiculo__modelo__unaccent__icontains=texto)
+            )
         if self.request.GET.get("cuando") == "pasadas":
             return clases.filter(inicio__lt=timezone.now()).order_by("-inicio")
         if self.request.GET.get("cuando") != "todas":

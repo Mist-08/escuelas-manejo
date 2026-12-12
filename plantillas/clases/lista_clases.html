@@ -14,6 +14,12 @@
   {% if membresia.rol == "alumno" %}{% include "clases/_saldo.html" %}{% endif %}
 
   <form method="get" class="row g-2 mb-3">
+    {% if membresia.rol != "alumno" %}
+      <div class="col-sm">
+        <input type="search" name="q" value="{{ request.GET.q }}" class="form-control"
+               placeholder="Alumno, instructor, placas o auto" aria-label="Buscar">
+      </div>
+    {% endif %}
     <div class="col-sm-auto">
       <select name="cuando" class="form-select" aria-label="Cuándo">
         <option value="">Próximas</option>

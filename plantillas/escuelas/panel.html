@@ -4,6 +4,39 @@
 
 {% block contenido %}
   {% include "escuelas/_menu_escuela.html" %}
-  {% if escuela.descripcion %}<p>{{ escuela.descripcion }}</p>{% endif %}
-  <p class="text-body-secondary">{{ escuela.direccion }} · {{ escuela.telefono }}</p>
+  {% if membresia.rol == "alumno" %}
+    {% include "clases/_saldo.html" %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% if not aprobo %}<a href="{% url 'examen' escuela.slug %}" class="btn btn-primary">Presentar el examen teórico</a>{% endif %}
+      <a href="{% url 'agendar' escuela.slug %}" class="btn btn-outline-primary">Agendar clase</a>
+      <a href="{% url 'paquetes' escuela.slug %}" class="btn btn-outline-primary">Comprar paquete</a>
+    </div>
+  {% elif membresia.rol == "direccion" or membresia.rol == "recepcion" %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% if membresia.rol == "direccion" %}<a href="{% url 'indicadores' escuela.slug %}" class="btn btn-primary">Ver indicadores</a>{% endif %}
+      {% if membresia.rol == "recepcion" %}<a href="{% url 'agendar' escuela.slug %}" class="btn btn-primary">Agendar para un alumno</a>{% endif %}
+      <a href="{% url 'miembros' escuela.slug %}" class="btn btn-outline-primary">Invitar</a>
+    </div>
+    {% if por_reprogramar %}
+      <div class="alert alert-warning">Hay {{ por_reprogramar }} clase{{ por_reprogramar|pluralize }} por reprogramar. <a href="{% url 'clases' escuela.slug %}?estado=por_reprogramar">Verlas</a></div>
+    {% endif %}
+  {% endif %}
+
+  <h2 class="h5">Próximas clases</h2>
+  <ul class="list-group mb-4">
+    {% for clase in proximas %}
+      <a href="{% url 'detalle_clase' escuela.slug clase.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <span>
+          {{ clase.inicio|date:"D j M, H:i" }}
+          <small class="d-block text-body-secondary">
+            {% if membresia.rol != "alumno" %}{{ clase.alumno.email }} · {% endif %}{% if membresia.rol != "instructor" %}{{ clase.instructor.email }} · {% endif %}{{ clase.vehiculo.marca }} {{ clase.vehiculo.modelo }}
+          </small>
+        </span>
+        {% include "clases/_estado.html" with estado=clase.estado texto=clase.get_estado_display %}
+      </a>
+    {% empty %}
+      <li class="list-group-item text-body-secondary">No hay clases próximas.</li>
+    {% endfor %}
+  </ul>
+  <p class="text-body-secondary small">{{ escuela.direccion }} · {{ escuela.telefono }} · <a href="{% url 'escuela_publica' escuela.slug %}">Página pública</a></p>
 {% endblock contenido %}
