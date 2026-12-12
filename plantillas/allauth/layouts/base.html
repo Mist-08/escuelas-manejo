@@ -3,10 +3,15 @@
 {% block titulo %}{% block head_title %}{% endblock head_title %}{% endblock titulo %}
 
 {% block contenido %}
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-      {% block content %}
-      {% endblock content %}
+  <div class="row justify-content-center py-md-4">
+    <div class="col-md-8 col-lg-5">
+      <div class="text-center mb-3">
+        <span class="rounded-circle bg-primary-subtle text-primary" style="width:56px;height:56px;display:inline-grid;place-items:center"><i class="bi bi-shield-lock fs-3"></i></span>
+      </div>
+      <div class="card shadow-sm"><div class="card-body p-4 p-md-5">
+        {% block content %}
+        {% endblock content %}
+      </div></div>
     </div>
   </div>
 {% endblock contenido %}

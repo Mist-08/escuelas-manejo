@@ -1,17 +1,56 @@
 {% extends "_base.html" %}
+{% load static %}
 
 {% block titulo %}Inicio{% endblock titulo %}
 
 {% block contenido %}
-  <h1>Volante</h1>
-  <p class="lead">Clases de manejo, instructores y autos en un solo lugar.</p>
-  <div class="d-flex flex-wrap gap-2 my-3">
-    <a href="{% url 'directorio' %}" class="btn btn-primary">Buscar una escuela</a>
-    <a href="{% url 'registrar_escuela' %}" class="btn btn-outline-primary">Registrar mi escuela</a>
-  </div>
-  {% if user.is_authenticated %}
-    <p>Hola, {{ user.nombre_visible }}. Qué bueno verte de nuevo.</p>
-  {% else %}
-    <p>Te damos la bienvenida.</p>
-  {% endif %}
+  <section class="portada mb-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="chip mb-3"><i class="bi bi-stars"></i> Para escuelas de manejo pequeñas</span>
+        <h1 class="mb-3">Clases de manejo sin llamadas ni choques de horario</h1>
+        <p class="lead mb-4">Volante junta a tu dirección, recepción, instructores y alumnos: agenda con reglas, paquetes con pago en línea, examen teórico y la flota en un solo lugar.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'directorio' %}" class="btn btn-acento btn-lg px-4"><i class="bi bi-search me-2"></i>Buscar una escuela</a>
+          <a href="{% url 'registrar_escuela' %}" class="btn btn-outline-light btn-lg px-4">Registrar mi escuela</a>
+        </div>
+        <p class="mt-4 mb-0 text-white-50">
+          {% if user.is_authenticated %}Hola, {{ user.nombre_visible }}. Qué bueno verte de nuevo.
+          <a href="{% url 'mis_escuelas' %}" class="link-light fw-semibold ms-1">Ir a mis escuelas <i class="bi bi-arrow-right"></i></a>
+          {% else %}Te damos la bienvenida.{% endif %}
+        </p>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <img src="{% static 'img/portada.svg' %}" alt="" class="ilustracion">
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-3 mb-5">
+    <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body dato">
+      <span class="icono"><i class="bi bi-calendar2-check"></i></span>
+      <div><h2 class="h6 mb-1">Agenda sin empalmes</h2><p class="small text-body-secondary mb-0">Instructor, auto y alumno libres a la misma hora, de 7 a 20 h y máximo 2 clases al día.</p></div>
+    </div></div></div>
+    <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body dato">
+      <span class="icono verde"><i class="bi bi-credit-card"></i></span>
+      <div><h2 class="h6 mb-1">Paquetes con pago</h2><p class="small text-body-secondary mb-0">Tarjeta u OXXO con Stripe; el webhook acredita las clases solo cuando el pago llega.</p></div>
+    </div></div></div>
+    <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body dato">
+      <span class="icono ambar"><i class="bi bi-ui-checks"></i></span>
+      <div><h2 class="h6 mb-1">Examen teórico</h2><p class="small text-body-secondary mb-0">Preguntas al azar por tema, tiempo revisado en el servidor y 3 intentos con 24 h entre cada uno.</p></div>
+    </div></div></div>
+    <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body dato">
+      <span class="icono rojo"><i class="bi bi-car-front"></i></span>
+      <div><h2 class="h6 mb-1">Flota al día</h2><p class="small text-body-secondary mb-0">Fotos, tarjeta de circulación y mantenimiento que pasa las clases a reprogramar.</p></div>
+    </div></div></div>
+  </section>
+
+  <section class="mb-4">
+    <h2 class="h4 mb-3">Así funciona</h2>
+    <div class="row g-3">
+      <div class="col-md-4 d-flex gap-3"><span class="paso-num">1</span><div><h3 class="h6 mb-1">La escuela se registra</h3><p class="small text-body-secondary mb-0">La plataforma la revisa y la aprueba; después aparece en el directorio.</p></div></div>
+      <div class="col-md-4 d-flex gap-3"><span class="paso-num">2</span><div><h3 class="h6 mb-1">Invita a su equipo</h3><p class="small text-body-secondary mb-0">Recepción, instructores y alumnos entran con una invitación por correo.</p></div></div>
+      <div class="col-md-4 d-flex gap-3"><span class="paso-num">3</span><div><h3 class="h6 mb-1">El alumno avanza</h3><p class="small text-body-secondary mb-0">Compra su paquete, aprueba el examen y agenda sus prácticas.</p></div></div>
+    </div>
+  </section>
 {% endblock contenido %}

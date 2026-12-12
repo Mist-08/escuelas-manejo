@@ -4,8 +4,10 @@
 {% block titulo %}Escuelas de manejo{% endblock titulo %}
 
 {% block contenido %}
-  <h1 class="h3">Encuentra tu escuela de manejo</h1>
-  <form method="get" class="row g-2 mb-4" role="search">
+  <div class="portada py-4 mb-4">
+  <h1 class="h2 mb-1">Encuentra tu escuela de manejo</h1>
+  <p class="lead mb-3">Compara paquetes, transmisión y precio de las escuelas aprobadas.</p>
+  <form method="get" class="row g-2" role="search">
     <div class="col-md-4">
       <input type="search" name="q" value="{{ request.GET.q }}" class="form-control"
              placeholder="Nombre, colonia o paquete" aria-label="Buscar">
@@ -26,29 +28,32 @@
       <input type="number" name="precio_max" value="{{ request.GET.precio_max }}" min="0" step="1"
              class="form-control" placeholder="Precio máximo" aria-label="Precio máximo">
     </div>
-    <div class="col-6 col-md-2 d-grid"><button class="btn btn-primary">Buscar</button></div>
+    <div class="col-6 col-md-2 d-grid"><button class="btn btn-acento"><i class="bi bi-search me-1"></i>Buscar</button></div>
   </form>
+  </div>
 
   {% cache 3600 directorio version request.GET.urlencode %}
     <p class="text-body-secondary">{{ paginator.count }} escuela{{ paginator.count|pluralize }}{% if filtrando %} con esos filtros{% endif %}.</p>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
       {% for escuela in escuelas %}
         <div class="col">
-          <a href="{% url 'escuela_publica' escuela.slug %}" class="card h-100 text-decoration-none">
+          <a href="{% url 'escuela_publica' escuela.slug %}" class="card h-100 text-decoration-none tarjeta-link">
             <div class="card-body d-flex gap-3">
               {% if escuela.miniatura %}
-                <img src="{{ escuela.miniatura.url }}" alt="" width="72" height="72" class="rounded object-fit-cover flex-shrink-0" loading="lazy">
+                <img src="{{ escuela.miniatura.url }}" alt="" width="72" height="72" class="rounded-3 object-fit-cover flex-shrink-0" loading="lazy">
+              {% else %}
+                <span class="logo-escuela bg-primary-subtle" style="width:72px;height:72px;flex-basis:72px">{{ escuela.nombre|slice:":1"|upper }}</span>
               {% endif %}
               <div>
                 <h2 class="h5 card-title mb-1">{{ escuela.nombre }}</h2>
-                <p class="mb-1 small text-body-secondary">{{ escuela.direccion }}</p>
-                {% if escuela.precio_desde %}<p class="mb-0">Paquetes desde <strong>${{ escuela.precio_desde|floatformat:2 }}</strong></p>{% endif %}
+                <p class="mb-1 small text-body-secondary"><i class="bi bi-geo-alt me-1"></i>{{ escuela.direccion }}</p>
+                {% if escuela.precio_desde %}<p class="mb-0"><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis fs-6 fw-semibold">Paquetes desde ${{ escuela.precio_desde|floatformat:2 }}</span></p>{% endif %}
               </div>
             </div>
           </a>
         </div>
       {% empty %}
-        <p class="text-body-secondary">No encontramos escuelas con esos filtros.</p>
+        <p class="text-body-secondary vacio w-100"><i class="bi bi-search"></i>No encontramos escuelas con esos filtros.</p>
       {% endfor %}
     </div>
     {% if is_paginated %}

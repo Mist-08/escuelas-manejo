@@ -1,58 +1,63 @@
-<div class="d-flex align-items-center gap-3 mb-2">
+{% with url=request.resolver_match.url_name %}
+<div class="cabecera-escuela d-flex flex-wrap align-items-center gap-3 mb-3 shadow-sm">
   {% if escuela.miniatura %}
-    <img src="{{ escuela.miniatura.url }}" alt="" width="56" height="56" class="rounded object-fit-cover">
+    <img src="{{ escuela.miniatura.url }}" alt="" class="logo-escuela">
+  {% else %}
+    <span class="logo-escuela">{{ escuela.nombre|slice:":1"|upper }}</span>
   {% endif %}
-  <div>
-    <h1 class="h3 mb-0">{{ escuela }}</h1>
-    <span class="badge text-bg-secondary">{{ membresia.get_rol_display }}</span>
+  <div class="me-auto">
+    <h1 class="h3 mb-1">{{ escuela }}</h1>
+    <span class="badge badge-rol"><i class="bi bi-person-badge me-1"></i>{{ membresia.get_rol_display }}</span>
   </div>
+  <a href="{% url 'escuela_publica' escuela.slug %}" class="btn btn-sm btn-outline-light"><i class="bi bi-globe2 me-1"></i>Página pública</a>
 </div>
 {# En el celular el menú se desliza de lado en lugar de ocupar varias líneas. #}
-<nav class="mb-4 border-bottom" aria-label="Menú de la escuela">
-  <ul class="nav nav-pills flex-nowrap overflow-x-auto text-nowrap pb-2">
+<nav class="mb-4 border-bottom bg-white rounded-3 px-2" aria-label="Menú de la escuela">
+  <ul class="nav nav-underline menu-escuela flex-nowrap overflow-x-auto text-nowrap gap-3 px-1">
     <li class="nav-item">
-      <a class="nav-link{% if request.resolver_match.url_name == 'panel_escuela' %} active{% endif %}"
-         href="{% url 'panel_escuela' escuela.slug %}">Inicio</a>
+      <a class="nav-link{% if url == 'panel_escuela' %} active{% endif %}"
+         href="{% url 'panel_escuela' escuela.slug %}"><i class="bi bi-house me-1"></i>Inicio</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link{% if request.resolver_match.url_name in 'clases agendar detalle_clase reprogramar_clase' %} active{% endif %}"
-         href="{% url 'clases' escuela.slug %}">Clases</a>
+      <a class="nav-link{% if url in 'clases agendar detalle_clase reprogramar_clase' %} active{% endif %}"
+         href="{% url 'clases' escuela.slug %}"><i class="bi bi-calendar-week me-1"></i>Clases</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link{% if 'paquete' in request.resolver_match.url_name %} active{% endif %}"
-         href="{% url 'paquetes' escuela.slug %}">Paquetes</a>
+      <a class="nav-link{% if 'paquete' in url %} active{% endif %}"
+         href="{% url 'paquetes' escuela.slug %}"><i class="bi bi-box-seam me-1"></i>Paquetes</a>
     </li>
     {% if membresia.rol != "instructor" %}
       <li class="nav-item">
-        <a class="nav-link{% if request.resolver_match.url_name in 'compras detalle_compra' %} active{% endif %}"
-           href="{% url 'compras' escuela.slug %}">Compras</a>
+        <a class="nav-link{% if url in 'compras detalle_compra' %} active{% endif %}"
+           href="{% url 'compras' escuela.slug %}"><i class="bi bi-receipt me-1"></i>Compras</a>
       </li>
     {% endif %}
     <li class="nav-item">
-      <a class="nav-link{% if request.resolver_match.url_name in 'examen intento preguntas nueva_pregunta editar_pregunta' %} active{% endif %}"
-         href="{% url 'examen' escuela.slug %}">Examen</a>
+      <a class="nav-link{% if url in 'examen intento preguntas nueva_pregunta editar_pregunta' %} active{% endif %}"
+         href="{% url 'examen' escuela.slug %}"><i class="bi bi-ui-checks me-1"></i>Examen</a>
     </li>
     {% if membresia.rol != "alumno" %}
       <li class="nav-item">
-        <a class="nav-link{% if 'vehiculo' in request.resolver_match.url_name %} active{% endif %}"
-           href="{% url 'vehiculos' escuela.slug %}">Vehículos</a>
+        <a class="nav-link{% if 'vehiculo' in url %} active{% endif %}"
+           href="{% url 'vehiculos' escuela.slug %}"><i class="bi bi-car-front me-1"></i>Vehículos</a>
       </li>
     {% endif %}
     {% if membresia.rol == "direccion" %}
       <li class="nav-item">
-        <a class="nav-link{% if request.resolver_match.url_name == 'indicadores' %} active{% endif %}"
-           href="{% url 'indicadores' escuela.slug %}">Indicadores</a>
+        <a class="nav-link{% if url == 'indicadores' %} active{% endif %}"
+           href="{% url 'indicadores' escuela.slug %}"><i class="bi bi-graph-up me-1"></i>Indicadores</a>
       </li>
     {% endif %}
     {% if membresia.rol == "direccion" or membresia.rol == "recepcion" %}
       <li class="nav-item">
-        <a class="nav-link{% if request.resolver_match.url_name == 'instructores' %} active{% endif %}"
-           href="{% url 'instructores' escuela.slug %}">Instructores</a>
+        <a class="nav-link{% if url == 'instructores' %} active{% endif %}"
+           href="{% url 'instructores' escuela.slug %}"><i class="bi bi-person-video2 me-1"></i>Instructores</a>
       </li>
       <li class="nav-item">
-        <a class="nav-link{% if request.resolver_match.url_name == 'miembros' %} active{% endif %}"
-           href="{% url 'miembros' escuela.slug %}">Miembros</a>
+        <a class="nav-link{% if url == 'miembros' %} active{% endif %}"
+           href="{% url 'miembros' escuela.slug %}"><i class="bi bi-people me-1"></i>Miembros</a>
       </li>
     {% endif %}
   </ul>
 </nav>
+{% endwith %}

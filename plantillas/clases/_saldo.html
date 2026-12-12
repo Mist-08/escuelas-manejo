@@ -1,27 +1,38 @@
 <div class="row g-3 mb-4">
   <div class="col-sm-6 col-lg-3">
-    <div class="card h-100"><div class="card-body">
-      <div class="text-body-secondary small">Examen teórico</div>
-      {% if aprobo %}<div class="fs-5 text-success">Aprobado</div>{% else %}<div class="fs-5">Pendiente</div><a href="{% url 'examen' escuela.slug %}" class="small">Presentarlo</a>{% endif %}
+    <div class="card h-100"><div class="card-body dato">
+      <span class="icono {% if aprobo %}verde{% else %}ambar{% endif %}"><i class="bi bi-{% if aprobo %}patch-check{% else %}ui-checks{% endif %}"></i></span>
+      <div>
+        <div class="etiqueta">Examen teórico</div>
+        {% if aprobo %}<div class="valor text-success fs-5">Aprobado</div>{% else %}<div class="valor fs-5">Pendiente</div><a href="{% url 'examen' escuela.slug %}" class="small">Presentarlo</a>{% endif %}
+      </div>
     </div></div>
   </div>
   {% for tipo, datos in saldo.items %}
     <div class="col-sm-6 col-lg-3">
       <div class="card h-100"><div class="card-body">
-        <div class="text-body-secondary small">Prácticas · {% if tipo == "estandar" %}estándar{% else %}automático{% endif %}</div>
-        <div class="fs-5">{{ datos.disponibles }} disponibles</div>
+        <div class="dato mb-2">
+          <span class="icono"><i class="bi bi-car-front"></i></span>
+          <div>
+            <div class="etiqueta">Prácticas · {% if tipo == "estandar" %}estándar{% else %}automático{% endif %}</div>
+            <div class="valor fs-5">{{ datos.disponibles }} disponibles</div>
+          </div>
+        </div>
         <div class="small text-body-secondary">{{ datos.consumidas }} usadas de {{ datos.compradas }} compradas</div>
-        <div class="progress mt-2" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="{{ datos.compradas }}" aria-valuenow="{{ datos.consumidas }}">
+        <div class="progress mt-2" style="height:8px" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="{{ datos.compradas }}" aria-valuenow="{{ datos.consumidas }}">
           <div class="progress-bar" style="width: {% widthratio datos.consumidas datos.compradas 100 %}%"></div>
         </div>
       </div></div>
     </div>
   {% empty %}
     <div class="col-sm-6 col-lg-3">
-      <div class="card h-100"><div class="card-body">
-        <div class="text-body-secondary small">Clases prácticas</div>
-        <div class="fs-5">Sin paquete</div>
-        <a href="{% url 'paquetes' escuela.slug %}" class="small">Ver paquetes</a>
+      <div class="card h-100"><div class="card-body dato">
+        <span class="icono"><i class="bi bi-bag"></i></span>
+        <div>
+          <div class="etiqueta">Clases prácticas</div>
+          <div class="valor fs-5">Sin paquete</div>
+          <a href="{% url 'paquetes' escuela.slug %}" class="small">Ver paquetes</a>
+        </div>
       </div></div>
     </div>
   {% endfor %}

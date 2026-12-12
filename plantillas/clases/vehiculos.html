@@ -7,32 +7,32 @@
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 mb-0">Vehículos</h2>
     {% if membresia.rol == "direccion" %}
-      <a href="{% url 'nuevo_vehiculo' escuela.slug %}" class="btn btn-primary">Registrar vehículo</a>
+      <a href="{% url 'nuevo_vehiculo' escuela.slug %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Registrar vehículo</a>
     {% endif %}
   </div>
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
     {% for vehiculo in vehiculos %}
       <div class="col">
-        <a href="{% url 'detalle_vehiculo' escuela.slug vehiculo.pk %}" class="card h-100 text-decoration-none">
+        <a href="{% url 'detalle_vehiculo' escuela.slug vehiculo.pk %}" class="card h-100 text-decoration-none tarjeta-link overflow-hidden">
           {% if vehiculo.miniatura %}
             <img src="{{ vehiculo.miniatura.url }}" class="card-img-top object-fit-cover" height="160" alt="" loading="lazy">
           {% else %}
-            <div class="card-img-top bg-secondary-subtle d-flex align-items-center justify-content-center" style="height: 160px;">Sin foto</div>
+            <div class="card-img-top bg-secondary-subtle d-flex align-items-center justify-content-center" style="height: 160px;"><i class="bi bi-car-front fs-1 text-body-tertiary"></i></div>
           {% endif %}
           <div class="card-body">
             <h3 class="h6 card-title mb-1">{{ vehiculo.marca }} {{ vehiculo.modelo }} {{ vehiculo.anio }}</h3>
-            <p class="mb-2 text-body-secondary">{{ vehiculo.placas }}</p>
-            <span class="badge text-bg-info">{{ vehiculo.get_tipo_display }}</span>
+            <p class="mb-2"><span class="badge text-bg-light border font-monospace">{{ vehiculo.placas }}</span></p>
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">{{ vehiculo.get_tipo_display }}</span>
             {% if vehiculo.en_mantenimiento %}
-              <span class="badge text-bg-warning">En mantenimiento</span>
+              <span class="badge rounded-pill text-bg-warning"><i class="bi bi-tools me-1"></i>En mantenimiento</span>
             {% else %}
-              <span class="badge text-bg-success">Disponible</span>
+              <span class="badge rounded-pill text-bg-success"><i class="bi bi-check2 me-1"></i>Disponible</span>
             {% endif %}
           </div>
         </a>
       </div>
     {% empty %}
-      <p class="text-body-secondary">Todavía no hay vehículos registrados.</p>
+      <div class="vacio w-100"><i class="bi bi-car-front"></i>Todavía no hay vehículos registrados.</div>
     {% endfor %}
   </div>
 {% endblock contenido %}

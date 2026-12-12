@@ -15,27 +15,28 @@
   </div>
 
   <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
-      <div class="small text-body-secondary">Ingresos</div><div class="fs-4">${{ ingresos.total|floatformat:2 }}</div>
-      <div class="small text-body-secondary">{{ ingresos.compras }} compra{{ ingresos.compras|pluralize }} · tarjeta ${{ ingresos.tarjeta|floatformat:0 }} · OXXO ${{ ingresos.oxxo|floatformat:0 }}</div>
-    </div></div></div>
-    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
-      <div class="small text-body-secondary">Clases tomadas</div><div class="fs-4">{{ resumen.tomada }}</div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body dato"><span class="icono verde"><i class="bi bi-cash-coin"></i></span><div>
+      <div class="etiqueta">Ingresos</div><div class="valor">${{ ingresos.total|floatformat:2 }}</div>
+      <div class="small text-body-secondary mt-1">{{ ingresos.compras }} compra{{ ingresos.compras|pluralize }} · tarjeta ${{ ingresos.tarjeta|floatformat:0 }} · OXXO ${{ ingresos.oxxo|floatformat:0 }}</div>
+    </div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body dato"><span class="icono "><i class="bi bi-check2-circle"></i></span><div>
+      <div class="etiqueta">Clases tomadas</div><div class="valor">{{ resumen.tomada }}</div>
       <div class="small text-body-secondary">{{ resumen.agendada }} agendadas · {{ resumen.total }} en total</div>
-    </div></div></div>
-    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
-      <div class="small text-body-secondary">Cancelaciones</div><div class="fs-4">{{ resumen.cancelada|add:resumen.cancelada_tarde }}</div>
+    </div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body dato"><span class="icono rojo"><i class="bi bi-x-octagon"></i></span><div>
+      <div class="etiqueta">Cancelaciones</div><div class="valor">{{ resumen.cancelada|add:resumen.cancelada_tarde }}</div>
       <div class="small text-body-secondary">{{ resumen.cancelada_tarde }} tarde · {{ resumen.por_reprogramar }} por reprogramar</div>
-    </div></div></div>
-    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
-      <div class="small text-body-secondary">Examen teórico</div><div class="fs-4">{{ examen.aprobados }} de {{ examen.intentos }}</div>
+    </div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body dato"><span class="icono ambar"><i class="bi bi-ui-checks"></i></span><div>
+      <div class="etiqueta">Examen teórico</div><div class="valor">{{ examen.aprobados }} de {{ examen.intentos }}</div>
       <div class="small text-body-secondary">intentos aprobados · {{ alumnos_nuevos }} alumno{{ alumnos_nuevos|pluralize }} nuevo{{ alumnos_nuevos|pluralize }}</div>
-    </div></div></div>
+    </div></div></div></div>
   </div>
 
   <div class="row g-4">
     <div class="col-lg-6">
-      <h3 class="h5">Clases por instructor</h3>
+      <div class="card h-100"><div class="card-body">
+      <h3 class="h5"><i class="bi bi-person-video2 me-2 text-primary"></i>Clases por instructor</h3>
       <div class="table-responsive">
         <table class="table align-middle">
           <thead><tr><th>Instructor</th><th class="text-end">Tomadas</th><th class="text-end">Agendadas</th><th class="text-end">Canceladas</th><th class="w-25"></th></tr></thead>
@@ -47,7 +48,7 @@
                 <td class="text-end">{{ instructor.agendadas }}</td>
                 <td class="text-end">{{ instructor.canceladas }}</td>
                 <td>
-                  <div class="progress" role="progressbar" aria-label="Clases de {{ instructor.usuario.nombre_visible }}">
+                  <div class="progress" style="height:10px" role="progressbar" aria-label="Clases de {{ instructor.usuario.nombre_visible }}">
                     <div class="progress-bar bg-success" style="width: {% widthratio instructor.tomadas maximo_instructor 100 %}%"></div>
                     <div class="progress-bar" style="width: {% widthratio instructor.agendadas maximo_instructor 100 %}%"></div>
                   </div>
@@ -59,9 +60,11 @@
           </tbody>
         </table>
       </div>
+      </div></div>
     </div>
     <div class="col-lg-6">
-      <h3 class="h5">Uso de cada vehículo</h3>
+      <div class="card h-100"><div class="card-body">
+      <h3 class="h5"><i class="bi bi-car-front me-2 text-primary"></i>Uso de cada vehículo</h3>
       <p class="small text-body-secondary">Horas con clase de {{ horas_del_mes }} horas disponibles en el mes.</p>
       <div class="table-responsive">
         <table class="table align-middle">
@@ -73,7 +76,7 @@
                 <td class="text-end">{{ vehiculo.horas }}</td>
                 <td>
                   <div class="d-flex align-items-center gap-2">
-                    <div class="progress flex-grow-1" role="progressbar" aria-label="Uso de {{ vehiculo.placas }}" aria-valuenow="{{ vehiculo.uso }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress flex-grow-1" style="height:10px" role="progressbar" aria-label="Uso de {{ vehiculo.placas }}" aria-valuenow="{{ vehiculo.uso }}" aria-valuemin="0" aria-valuemax="100">
                       <div class="progress-bar" style="width: {{ vehiculo.uso|stringformat:'s' }}%"></div>
                     </div>
                     <small>{{ vehiculo.uso }}%</small>
@@ -86,6 +89,7 @@
           </tbody>
         </table>
       </div>
+      </div></div>
     </div>
   </div>
 {% endblock contenido %}

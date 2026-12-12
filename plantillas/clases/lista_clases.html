@@ -7,13 +7,13 @@
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h2 class="h4 mb-0">{% if membresia.rol == "alumno" %}Mis clases{% elif membresia.rol == "instructor" %}Mis clases como instructor{% else %}Clases{% endif %}</h2>
     {% if membresia.rol == "alumno" or membresia.rol == "recepcion" %}
-      <a href="{% url 'agendar' escuela.slug %}" class="btn btn-primary">Agendar clase</a>
+      <a href="{% url 'agendar' escuela.slug %}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Agendar clase</a>
     {% endif %}
   </div>
 
   {% if membresia.rol == "alumno" %}{% include "clases/_saldo.html" %}{% endif %}
 
-  <form method="get" class="row g-2 mb-3">
+  <form method="get" class="row g-2 mb-3 p-3 bg-white border rounded-3">
     {% if membresia.rol != "alumno" %}
       <div class="col-sm">
         <input type="search" name="q" value="{{ request.GET.q }}" class="form-control"
@@ -33,18 +33,18 @@
         {% for valor, texto in estados %}<option value="{{ valor }}"{% if request.GET.estado == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-sm-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
+    <div class="col-sm-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button></div>
   </form>
 
-  <div class="table-responsive">
-    <table class="table align-middle">
+  <div class="table-responsive tabla-tarjeta">
+    <table class="table table-hover align-middle">
       <thead>
         <tr><th>Fecha</th>{% if membresia.rol != "alumno" %}<th>Alumno</th>{% endif %}{% if membresia.rol != "instructor" %}<th>Instructor</th>{% endif %}<th>Vehículo</th><th>Estado</th></tr>
       </thead>
       <tbody>
         {% for clase in clases %}
           <tr>
-            <td><a href="{% url 'detalle_clase' escuela.slug clase.pk %}">{{ clase.inicio|date:"D j M, H:i" }}</a></td>
+            <td><a href="{% url 'detalle_clase' escuela.slug clase.pk %}" class="fw-semibold text-decoration-none"><i class="bi bi-calendar-event me-1"></i>{{ clase.inicio|date:"D j M, H:i" }}</a></td>
             {% if membresia.rol != "alumno" %}<td>{{ clase.alumno.nombre_visible }}</td>{% endif %}
             {% if membresia.rol != "instructor" %}<td>{{ clase.instructor.nombre_visible }}</td>{% endif %}
             <td>{{ clase.vehiculo.marca }} {{ clase.vehiculo.modelo }} <small class="text-body-secondary">{{ clase.vehiculo.placas }}</small></td>
