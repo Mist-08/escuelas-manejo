@@ -230,9 +230,13 @@ class PruebasNombreVisible(TestCase):
         self.client.force_login(usuario)
         self.assertContains(self.client.get(reverse("perfil")), "Mi perfil")
         self.assertContains(self.client.get(reverse("inicio")), reverse("perfil"))
+        # Sin nombre, cada página le recuerda ponerlo (menos Mi perfil).
+        self.assertContains(self.client.get(reverse("inicio")), "Agrega tu nombre")
+        self.assertNotContains(self.client.get(reverse("perfil")), "Agrega tu nombre")
         respuesta = self.client.post(reverse("perfil"), {"first_name": "Ana", "last_name": ""})
         self.assertEqual(respuesta.status_code, 200)  # los dos son obligatorios
         self.client.post(reverse("perfil"), {"first_name": "Ana", "last_name": "López"})
         usuario.refresh_from_db()
         self.assertEqual(usuario.nombre_visible, "Ana López")
         self.assertContains(self.client.get(reverse("inicio")), "Ana López")
+        self.assertNotContains(self.client.get(reverse("inicio")), "Agrega tu nombre")
