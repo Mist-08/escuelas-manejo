@@ -29,7 +29,7 @@
         <span>
           {{ clase.inicio|date:"D j M, H:i" }}
           <small class="d-block text-body-secondary">
-            {% if membresia.rol != "alumno" %}{{ clase.alumno.email }} · {% endif %}{% if membresia.rol != "instructor" %}{{ clase.instructor.email }} · {% endif %}{{ clase.vehiculo.marca }} {{ clase.vehiculo.modelo }}
+            {% if membresia.rol != "alumno" %}{{ clase.alumno.nombre_visible }} · {% endif %}{% if membresia.rol != "instructor" %}{{ clase.instructor.nombre_visible }} · {% endif %}{{ clase.vehiculo.marca }} {{ clase.vehiculo.modelo }}
           </small>
         </span>
         {% include "clases/_estado.html" with estado=clase.estado texto=clase.get_estado_display %}

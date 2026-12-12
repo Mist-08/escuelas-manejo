@@ -3,7 +3,7 @@
 <body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
   <h1 style="color: #24467b; font-size: 22px;">Te invitaron a {{ invitacion.escuela }}</h1>
   <p>Hola:</p>
-  <p>{{ invitacion.invitada_por.email }} te invitó a unirte a <strong>{{ invitacion.escuela }}</strong>
+  <p>{{ invitacion.invitada_por.nombre_visible }} te invitó a unirte a <strong>{{ invitacion.escuela }}</strong>
      en Volante como <strong>{{ invitacion.get_rol_display|lower }}</strong>.</p>
   <p>
     <a href="{{ url }}"

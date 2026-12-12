@@ -16,7 +16,7 @@
             <dt class="col-sm-5">Monto</dt><dd class="col-sm-7">${{ compra.precio }} MXN</dd>
             {% if compra.clases_teoricas %}<dt class="col-sm-5">Clases teóricas</dt><dd class="col-sm-7">{{ compra.clases_teoricas }}</dd>{% endif %}
             {% if compra.clases_practicas %}<dt class="col-sm-5">Clases prácticas</dt><dd class="col-sm-7">{{ compra.clases_practicas }} · {{ compra.get_tipo_vehiculo_display }}</dd>{% endif %}
-            {% if membresia.rol != "alumno" %}<dt class="col-sm-5">Alumno</dt><dd class="col-sm-7">{{ compra.alumno.email }}</dd>{% endif %}
+            {% if membresia.rol != "alumno" %}<dt class="col-sm-5">Alumno</dt><dd class="col-sm-7">{{ compra.alumno.nombre_visible }}</dd>{% endif %}
             <dt class="col-sm-5">Fecha</dt><dd class="col-sm-7">{{ compra.creada|date:"j M Y, H:i" }}</dd>
             {% if compra.pagada %}<dt class="col-sm-5">Pagada</dt><dd class="col-sm-7">{{ compra.pagada|date:"j M Y, H:i" }}{% if compra.metodo %} · {{ compra.get_metodo_display }}{% endif %}</dd>{% endif %}
           </dl>

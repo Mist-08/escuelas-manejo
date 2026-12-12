@@ -6,8 +6,8 @@
   <p>Quedó agendada una clase práctica en <strong>{{ escuela }}</strong>:</p>
   <table style="border-collapse: collapse;">
     <tr><td style="padding: 2px 12px 2px 0; color: #64748b;">Fecha</td><td>{{ clase.inicio|date:"l j \d\e F \d\e Y" }}, {{ clase.inicio|time:"H:i" }} a {{ clase.fin|time:"H:i" }}</td></tr>
-    <tr><td style="padding: 2px 12px 2px 0; color: #64748b;">Alumno</td><td>{{ clase.alumno.email }}</td></tr>
-    <tr><td style="padding: 2px 12px 2px 0; color: #64748b;">Instructor</td><td>{{ clase.instructor.email }}</td></tr>
+    <tr><td style="padding: 2px 12px 2px 0; color: #64748b;">Alumno</td><td>{{ clase.alumno.nombre_visible }}</td></tr>
+    <tr><td style="padding: 2px 12px 2px 0; color: #64748b;">Instructor</td><td>{{ clase.instructor.nombre_visible }}</td></tr>
     <tr><td style="padding: 2px 12px 2px 0; color: #64748b;">Vehículo</td><td>{{ clase.vehiculo }} ({{ clase.get_tipo_vehiculo_display|lower }})</td></tr>
   </table>
   <p style="color: #64748b; font-size: 13px;">Si cancelas con menos de 24 horas, la clase cuenta como tomada.</p>

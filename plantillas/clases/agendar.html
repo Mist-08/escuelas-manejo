@@ -37,7 +37,7 @@
                 <td>{% if fila.pasada %}—{% else %}{{ fila.vehiculos }}{% endif %}</td>
                 <td>
                   {% if fila.pasada %}Ya pasó{% else %}
-                    {% for instructor in fila.instructores %}{{ instructor.email }}{% if not forloop.last %}, {% endif %}{% empty %}Sin lugar{% endfor %}
+                    {% for instructor in fila.instructores %}{{ instructor.nombre_visible }}{% if not forloop.last %}, {% endif %}{% empty %}Sin lugar{% endfor %}
                   {% endif %}
                 </td>
               </tr>

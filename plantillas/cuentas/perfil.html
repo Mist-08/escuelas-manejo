@@ -1,0 +1,21 @@
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Mi perfil{% endblock titulo %}
+
+{% block contenido %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <h1 class="h3">Mi perfil</h1>
+      <p class="text-body-secondary">
+        Tu nombre es lo que ven tu escuela, tus instructores y tus alumnos. Tu correo
+        ({{ user.email }}) solo lo ven dirección y recepción.
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </form>
+    </div>
+  </div>
+{% endblock contenido %}

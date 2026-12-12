@@ -226,7 +226,8 @@ class PruebasInicioDeLaEscuela(TestCase):
     def test_instructor_ve_las_que_imparte(self):
         self.client.force_login(self.instructor)
         respuesta = self.client.get(reverse("panel_escuela", args=[self.escuela.slug]))
-        self.assertContains(respuesta, self.alumno.email)
+        self.assertContains(respuesta, self.alumno.nombre_visible)
+        self.assertNotContains(respuesta, self.alumno.email)
         self.assertNotContains(respuesta, "disponibles")
 
     def test_direccion_ve_el_aviso_de_por_reprogramar(self):

@@ -13,7 +13,11 @@ CLAVE = "Clave-segura-2026"
 
 def crear_usuario(nombre):
     return get_user_model().objects.create_user(
-        username=nombre, email=f"{nombre}@ejemplo.mx", password=CLAVE
+        username=nombre,
+        email=f"{nombre}@ejemplo.mx",
+        password=CLAVE,
+        first_name=nombre.capitalize(),
+        last_name="Prueba",
     )
 
 

@@ -14,7 +14,7 @@
           <div>
             <h2 class="h5 mb-1">{{ escuela }}</h2>
             <p class="mb-1">{{ escuela.direccion }} · {{ escuela.telefono }}</p>
-            <p class="mb-1 text-body-secondary">Registrada por {{ escuela.dueno.email }} el {{ escuela.creada|date:"j M Y, H:i" }}</p>
+            <p class="mb-1 text-body-secondary">Registrada por {{ escuela.dueno.nombre_visible }} ({{ escuela.dueno.email }}) el {{ escuela.creada|date:"j M Y, H:i" }}</p>
             {% if escuela.descripcion %}<p class="mb-0">{{ escuela.descripcion }}</p>{% endif %}
           </div>
         </div>

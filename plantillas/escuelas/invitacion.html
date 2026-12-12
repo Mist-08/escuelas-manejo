@@ -9,7 +9,7 @@
         <div class="card-body">
           <h1 class="h4">Invitación a {{ invitacion.escuela }}</h1>
           <p>
-            {{ invitacion.invitada_por.email }} te invitó a unirte como
+            {{ invitacion.invitada_por.nombre_visible }} te invitó a unirte como
             <strong>{{ invitacion.get_rol_display|lower }}</strong>.
           </p>
           {% if problema %}

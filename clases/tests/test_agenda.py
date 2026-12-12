@@ -485,7 +485,10 @@ class PruebasVistasAgenda(BaseAgenda):
         self.client.force_login(self.alumno)
         respuesta = self.client.get(self.url("detalle_clase", self.clase.pk))
         self.assertContains(respuesta, "Lo pidió por teléfono")
-        self.assertContains(respuesta, self.recepcion.email)
+        self.assertContains(respuesta, self.recepcion.nombre_visible)
+        # El alumno ve nombres, no los correos de los demás.
+        self.assertNotContains(respuesta, self.recepcion.email)
+        self.assertNotContains(respuesta, self.clase.instructor.email)
 
     def test_reprogramar_por_la_vista(self):
         reglas.vehiculo_a_mantenimiento(self.estandar, self.direccion)

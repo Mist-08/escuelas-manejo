@@ -4,9 +4,11 @@ from django.contrib import admin
 from django.urls import include, path
 
 from clases.pagos import webhook_stripe
+from cuentas.views import VistaPerfil
 
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
+    path("cuentas/perfil/", VistaPerfil.as_view(), name="perfil"),
     path("cuentas/", include("allauth.urls")),
     path("pagos/webhook/", webhook_stripe, name="webhook_stripe"),
     path("o/<slug:slug>/examen/", include("examen.urls")),

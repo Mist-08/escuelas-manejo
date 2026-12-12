@@ -42,12 +42,12 @@
           <tbody>
             {% for instructor in por_instructor %}
               <tr>
-                <td>{{ instructor.usuario.email }}</td>
+                <td>{{ instructor.usuario.nombre_visible }}</td>
                 <td class="text-end">{{ instructor.tomadas }}</td>
                 <td class="text-end">{{ instructor.agendadas }}</td>
                 <td class="text-end">{{ instructor.canceladas }}</td>
                 <td>
-                  <div class="progress" role="progressbar" aria-label="Clases de {{ instructor.usuario.email }}">
+                  <div class="progress" role="progressbar" aria-label="Clases de {{ instructor.usuario.nombre_visible }}">
                     <div class="progress-bar bg-success" style="width: {% widthratio instructor.tomadas maximo_instructor 100 %}%"></div>
                     <div class="progress-bar" style="width: {% widthratio instructor.agendadas maximo_instructor 100 %}%"></div>
                   </div>

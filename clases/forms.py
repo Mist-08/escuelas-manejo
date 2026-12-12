@@ -75,7 +75,7 @@ class FormularioHorario(forms.Form):
         self.fields["instructor"].queryset = get_user_model().objects.filter(
             membresias__escuela=escuela, membresias__rol=Rol.INSTRUCTOR
         ).order_by("email")
-        self.fields["instructor"].label_from_instance = lambda usuario: usuario.email
+        self.fields["instructor"].label_from_instance = lambda usuario: usuario.nombre_visible
 
     def clean(self):
         datos = super().clean()
@@ -102,4 +102,5 @@ class FormularioAgendar(FormularioHorario):
             self.fields["alumno"].queryset = get_user_model().objects.filter(
                 membresias__escuela=self.escuela, membresias__rol=Rol.ALUMNO
             ).order_by("email")
-            self.fields["alumno"].label_from_instance = lambda usuario: usuario.email
+            # Recepción sí ve el correo, para distinguir a dos alumnos con el mismo nombre.
+            self.fields["alumno"].label_from_instance = lambda usuario: f"{usuario.nombre_visible} ({usuario.email})"

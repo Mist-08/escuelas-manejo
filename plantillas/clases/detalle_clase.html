@@ -10,8 +10,8 @@
       <dl class="row">
         <dt class="col-sm-4">Estado</dt><dd class="col-sm-8">{% include "clases/_estado.html" with estado=clase.estado texto=clase.get_estado_display %}</dd>
         <dt class="col-sm-4">Horario</dt><dd class="col-sm-8">{{ clase.inicio|time:"H:i" }} a {{ clase.fin|time:"H:i" }}</dd>
-        <dt class="col-sm-4">Alumno</dt><dd class="col-sm-8">{{ clase.alumno.email }}</dd>
-        <dt class="col-sm-4">Instructor</dt><dd class="col-sm-8">{{ clase.instructor.email }}</dd>
+        <dt class="col-sm-4">Alumno</dt><dd class="col-sm-8">{{ clase.alumno.nombre_visible }}</dd>
+        <dt class="col-sm-4">Instructor</dt><dd class="col-sm-8">{{ clase.instructor.nombre_visible }}</dd>
         <dt class="col-sm-4">Vehículo</dt><dd class="col-sm-8">{{ clase.vehiculo }} · {{ clase.get_tipo_vehiculo_display }}</dd>
       </dl>
       <div class="d-flex flex-wrap gap-2">
@@ -41,7 +41,7 @@
         {% for cambio in historial %}
           <li class="list-group-item">
             <div class="fw-semibold">{{ cambio.get_de_estado_display|default:"Nueva" }} → {{ cambio.get_a_estado_display }}</div>
-            <small class="text-body-secondary">{{ cambio.fecha|date:"j M Y, H:i" }} · {{ cambio.usuario.email }}</small>
+            <small class="text-body-secondary">{{ cambio.fecha|date:"j M Y, H:i" }} · {{ cambio.usuario.nombre_visible }}</small>
             {% if cambio.comentario %}<div>{{ cambio.comentario }}</div>{% endif %}
           </li>
         {% endfor %}

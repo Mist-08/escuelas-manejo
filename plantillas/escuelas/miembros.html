@@ -10,11 +10,11 @@
       <h2 class="h5">Miembros</h2>
       <div class="table-responsive">
         <table class="table align-middle">
-          <thead><tr><th>Correo</th><th>Rol</th><th>Desde</th></tr></thead>
+          <thead><tr><th>Miembro</th><th>Rol</th><th>Desde</th></tr></thead>
           <tbody>
             {% for m in membresias %}
               <tr>
-                <td>{{ m.usuario.email }}</td>
+                <td>{{ m.usuario.nombre_visible }} <small class="d-block text-body-secondary">{{ m.usuario.email }}</small></td>
                 <td>{{ m.get_rol_display }}</td>
                 <td>{{ m.desde|date:"j M Y" }}</td>
               </tr>

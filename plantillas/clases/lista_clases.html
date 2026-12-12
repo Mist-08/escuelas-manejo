@@ -45,8 +45,8 @@
         {% for clase in clases %}
           <tr>
             <td><a href="{% url 'detalle_clase' escuela.slug clase.pk %}">{{ clase.inicio|date:"D j M, H:i" }}</a></td>
-            {% if membresia.rol != "alumno" %}<td>{{ clase.alumno.email }}</td>{% endif %}
-            {% if membresia.rol != "instructor" %}<td>{{ clase.instructor.email }}</td>{% endif %}
+            {% if membresia.rol != "alumno" %}<td>{{ clase.alumno.nombre_visible }}</td>{% endif %}
+            {% if membresia.rol != "instructor" %}<td>{{ clase.instructor.nombre_visible }}</td>{% endif %}
             <td>{{ clase.vehiculo.marca }} {{ clase.vehiculo.modelo }} <small class="text-body-secondary">{{ clase.vehiculo.placas }}</small></td>
             <td>{% include "clases/_estado.html" with estado=clase.estado texto=clase.get_estado_display %}</td>
           </tr>

@@ -62,7 +62,7 @@
         <tbody>
           {% for intento in resultados %}
             <tr>
-              <td>{{ intento.alumno.email }}</td>
+              <td>{{ intento.alumno.nombre_visible }}</td>
               <td>{{ intento.numero }}</td>
               <td>{{ intento.inicio|date:"j M Y, H:i" }}</td>
               <td>{% if intento.entregado %}{{ intento.calificacion }}{% else %}—{% endif %}</td>

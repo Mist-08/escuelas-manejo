@@ -1,6 +1,6 @@
 {% autoescape off %}Hola:
 
-{{ invitacion.invitada_por.email }} te invitó a unirte a {{ invitacion.escuela }} en Volante como {{ invitacion.get_rol_display|lower }}.
+{{ invitacion.invitada_por.nombre_visible }} te invitó a unirte a {{ invitacion.escuela }} en Volante como {{ invitacion.get_rol_display|lower }}.
 
 Para aceptar, abre este enlace e inicia sesión (o crea tu cuenta) con este mismo correo:
 {{ url }}

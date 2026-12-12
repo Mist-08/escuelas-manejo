@@ -24,7 +24,7 @@
         {% for compra in compras %}
           <tr>
             <td><a href="{% url 'detalle_compra' escuela.slug compra.pk %}">{{ compra.creada|date:"j M Y, H:i" }}</a></td>
-            {% if membresia.rol != "alumno" %}<td>{{ compra.alumno.email }}</td>{% endif %}
+            {% if membresia.rol != "alumno" %}<td>{{ compra.alumno.nombre_visible }}</td>{% endif %}
             <td>{{ compra.paquete.nombre }}{% if compra.tipo_vehiculo %} <small class="text-body-secondary">· {{ compra.get_tipo_vehiculo_display }}</small>{% endif %}</td>
             <td>${{ compra.precio }}</td>
             <td>{% include "clases/_estado_compra.html" %}</td>

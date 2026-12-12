@@ -260,7 +260,7 @@ class PruebasVistasExamen(BaseExamen):
             self.presentar(alumno, correctas=numero)
         self.client.force_login(self.recepcion)
         respuesta = self.client.get(self.url("examen"))
-        self.assertContains(respuesta, "res4@ejemplo.mx")
+        self.assertContains(respuesta, "Res4 Prueba")
         with self.assertNumQueries(7):
             self.client.get(self.url("examen"))
 

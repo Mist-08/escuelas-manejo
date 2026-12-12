@@ -10,7 +10,7 @@
     <a href="{% url 'registrar_escuela' %}" class="btn btn-outline-primary">Registrar mi escuela</a>
   </div>
   {% if user.is_authenticated %}
-    <p>Hola, {{ user.email }}. Qué bueno verte de nuevo.</p>
+    <p>Hola, {{ user.nombre_visible }}. Qué bueno verte de nuevo.</p>
   {% else %}
     <p>Te damos la bienvenida.</p>
   {% endif %}

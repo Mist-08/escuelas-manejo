@@ -11,7 +11,7 @@
       <tbody>
         {% for membresia_instructor in instructores %}
           <tr>
-            <td>{{ membresia_instructor.usuario.email }}</td>
+            <td>{{ membresia_instructor.usuario.nombre_visible }} <small class="d-block text-body-secondary">{{ membresia_instructor.usuario.email }}</small></td>
             <td>{{ membresia_instructor.desde|date:"j M Y" }}</td>
             <td>{{ membresia_instructor.proximas }}</td>
             <td>{{ membresia_instructor.tomadas_mes }}</td>

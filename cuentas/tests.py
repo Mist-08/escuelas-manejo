@@ -44,6 +44,8 @@ class PruebasRegistro(TestCase):
         respuesta = self.client.post(
             reverse("account_signup"),
             {
+                "first_name": "Lucía",
+                "last_name": "Ramírez",
                 "email": "lectora@ejemplo.mx",
                 "password1": "Clave-segura-2026",
                 "password2": "Clave-segura-2026",
@@ -77,7 +79,8 @@ class PruebasIngreso(TestCase):
         )
         self.assertRedirects(respuesta, reverse("inicio"))
         respuesta = self.client.get(reverse("inicio"))
-        self.assertContains(respuesta, "ana@ejemplo.mx")
+        # Sin nombre todavía, se muestra su usuario, no su correo.
+        self.assertContains(respuesta, "Hola, ana.")
 
     def test_ingreso_sin_confirmar_no_entra(self):
         EmailAddress.objects.update(verified=False)
@@ -110,6 +113,8 @@ class PruebasCorreo(TestCase):
         self.client.post(
             reverse("account_signup"),
             {
+                "first_name": "Lucía",
+                "last_name": "Ramírez",
                 "email": "lectora@ejemplo.mx",
                 "password1": "Clave-segura-2026",
                 "password2": "Clave-segura-2026",
@@ -182,3 +187,52 @@ class PruebasConfiguracionDeCorreo(TestCase):
             self.assertEqual(recargados.EMAIL_BACKEND, "django.core.mail.backends.console.EmailBackend")
             self.assertEqual(recargados.DEFAULT_FROM_EMAIL, "Volante <no-responder@localhost>")
         importlib.reload(ajustes)
+
+
+class PruebasNombreVisible(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_registro_guarda_nombre_y_apellidos(self):
+        self.client.post(
+            reverse("account_signup"),
+            {
+                "first_name": " Lucía ",
+                "last_name": "Ramírez",
+                "email": "lucia@ejemplo.mx",
+                "password1": "Clave-segura-2026",
+                "password2": "Clave-segura-2026",
+            },
+        )
+        usuario = get_user_model().objects.get(email="lucia@ejemplo.mx")
+        self.assertEqual(usuario.nombre_visible, "Lucía Ramírez")
+        self.assertEqual(str(usuario), "Lucía Ramírez")
+
+    def test_registro_sin_nombre_se_rechaza(self):
+        respuesta = self.client.post(
+            reverse("account_signup"),
+            {"email": "x@ejemplo.mx", "password1": "Clave-segura-2026", "password2": "Clave-segura-2026"},
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertFalse(get_user_model().objects.filter(email="x@ejemplo.mx").exists())
+
+    def test_sin_nombre_se_ve_el_usuario_nunca_el_correo(self):
+        usuario = get_user_model().objects.create_user(username="luis.m", email="luis@ejemplo.mx")
+        self.assertEqual(usuario.nombre_visible, "luis.m")
+
+    def test_mi_perfil(self):
+        usuario = get_user_model().objects.create_user(
+            username="ana", email="ana@ejemplo.mx", password="Clave-segura-2026"
+        )
+        self.assertRedirects(
+            self.client.get(reverse("perfil")), f"{reverse('account_login')}?next={reverse('perfil')}"
+        )
+        self.client.force_login(usuario)
+        self.assertContains(self.client.get(reverse("perfil")), "Mi perfil")
+        self.assertContains(self.client.get(reverse("inicio")), reverse("perfil"))
+        respuesta = self.client.post(reverse("perfil"), {"first_name": "Ana", "last_name": ""})
+        self.assertEqual(respuesta.status_code, 200)  # los dos son obligatorios
+        self.client.post(reverse("perfil"), {"first_name": "Ana", "last_name": "López"})
+        usuario.refresh_from_db()
+        self.assertEqual(usuario.nombre_visible, "Ana López")
+        self.assertContains(self.client.get(reverse("inicio")), "Ana López")
