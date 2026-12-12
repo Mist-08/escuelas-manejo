@@ -1,0 +1,41 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Paquetes · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Paquetes</h2>
+    {% if membresia.rol == "direccion" %}
+      <a href="{% url 'nuevo_paquete' escuela.slug %}" class="btn btn-primary">Nuevo paquete</a>
+    {% endif %}
+  </div>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    {% for paquete in paquetes %}
+      <div class="col">
+        <div class="card h-100{% if not paquete.activo %} border-secondary opacity-75{% endif %}">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <h3 class="h5 card-title">{{ paquete.nombre }}</h3>
+              <span class="badge text-bg-info">{{ paquete.get_tipo_display }}</span>
+            </div>
+            <p class="fs-4 fw-semibold mb-2">${{ paquete.precio }}</p>
+            <ul class="list-unstyled mb-2">
+              {% if paquete.clases_teoricas %}<li>{{ paquete.clases_teoricas }} clases teóricas</li>{% endif %}
+              {% if paquete.clases_practicas %}<li>{{ paquete.clases_practicas }} clases prácticas</li>{% endif %}
+            </ul>
+            {% if paquete.descripcion %}<p class="text-body-secondary mb-0">{{ paquete.descripcion }}</p>{% endif %}
+          </div>
+          {% if membresia.rol == "direccion" %}
+            <div class="card-footer d-flex justify-content-between align-items-center">
+              {% if not paquete.activo %}<span class="badge text-bg-secondary">Inactivo</span>{% else %}<span></span>{% endif %}
+              <a href="{% url 'editar_paquete' escuela.slug paquete.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-body-secondary">Esta escuela todavía no tiene paquetes.</p>
+    {% endfor %}
+  </div>
+{% endblock contenido %}

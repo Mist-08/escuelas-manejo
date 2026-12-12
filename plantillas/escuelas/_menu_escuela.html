@@ -11,6 +11,16 @@
       <a class="nav-link{% if request.resolver_match.url_name == 'panel_escuela' %} active{% endif %}"
          href="{% url 'panel_escuela' escuela.slug %}">Inicio</a>
     </li>
+    <li class="nav-item">
+      <a class="nav-link{% if 'paquete' in request.resolver_match.url_name %} active{% endif %}"
+         href="{% url 'paquetes' escuela.slug %}">Paquetes</a>
+    </li>
+    {% if membresia.rol != "alumno" %}
+      <li class="nav-item">
+        <a class="nav-link{% if 'vehiculo' in request.resolver_match.url_name %} active{% endif %}"
+           href="{% url 'vehiculos' escuela.slug %}">Vehículos</a>
+      </li>
+    {% endif %}
     {% if membresia.rol == "direccion" or membresia.rol == "recepcion" %}
       <li class="nav-item">
         <a class="nav-link{% if request.resolver_match.url_name == 'miembros' %} active{% endif %}"

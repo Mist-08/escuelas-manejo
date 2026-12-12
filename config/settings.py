@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "cuentas",
     "paginas",
     "escuelas",
+    "clases",
 ]
 
 MIDDLEWARE = [

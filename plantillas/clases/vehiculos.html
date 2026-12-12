@@ -1,0 +1,38 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Vehículos · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Vehículos</h2>
+    {% if membresia.rol == "direccion" %}
+      <a href="{% url 'nuevo_vehiculo' escuela.slug %}" class="btn btn-primary">Registrar vehículo</a>
+    {% endif %}
+  </div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for vehiculo in vehiculos %}
+      <div class="col">
+        <a href="{% url 'detalle_vehiculo' escuela.slug vehiculo.pk %}" class="card h-100 text-decoration-none">
+          {% if vehiculo.miniatura %}
+            <img src="{{ vehiculo.miniatura.url }}" class="card-img-top object-fit-cover" height="160" alt="" loading="lazy">
+          {% else %}
+            <div class="card-img-top bg-secondary-subtle d-flex align-items-center justify-content-center" style="height: 160px;">Sin foto</div>
+          {% endif %}
+          <div class="card-body">
+            <h3 class="h6 card-title mb-1">{{ vehiculo.marca }} {{ vehiculo.modelo }} {{ vehiculo.anio }}</h3>
+            <p class="mb-2 text-body-secondary">{{ vehiculo.placas }}</p>
+            <span class="badge text-bg-info">{{ vehiculo.get_tipo_display }}</span>
+            {% if vehiculo.en_mantenimiento %}
+              <span class="badge text-bg-warning">En mantenimiento</span>
+            {% else %}
+              <span class="badge text-bg-success">Disponible</span>
+            {% endif %}
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <p class="text-body-secondary">Todavía no hay vehículos registrados.</p>
+    {% endfor %}
+  </div>
+{% endblock contenido %}

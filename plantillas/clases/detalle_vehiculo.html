@@ -1,0 +1,55 @@
+{% extends "_base.html" %}
+
+{% block titulo %}{{ vehiculo }} · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row g-4">
+    <div class="col-md-5">
+      {% if vehiculo.foto %}
+        <a href="{{ vehiculo.foto.url }}"><img src="{{ vehiculo.miniatura.url }}" alt="Foto de {{ vehiculo }}" class="img-fluid rounded"></a>
+      {% else %}
+        <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center" style="height: 220px;">Sin foto</div>
+      {% endif %}
+    </div>
+    <div class="col-md-7">
+      <h2 class="h4">{{ vehiculo.marca }} {{ vehiculo.modelo }} {{ vehiculo.anio }}</h2>
+      <dl class="row">
+        <dt class="col-sm-4">Placas</dt><dd class="col-sm-8">{{ vehiculo.placas }}</dd>
+        <dt class="col-sm-4">Transmisión</dt><dd class="col-sm-8">{{ vehiculo.get_tipo_display }}</dd>
+        <dt class="col-sm-4">Estado</dt>
+        <dd class="col-sm-8">
+          {% if vehiculo.en_mantenimiento %}
+            <span class="badge text-bg-warning">En mantenimiento</span>
+          {% else %}
+            <span class="badge text-bg-success">Disponible</span>
+          {% endif %}
+        </dd>
+        <dt class="col-sm-4">Tarjeta de circulación</dt>
+        <dd class="col-sm-8">
+          {% if vehiculo.tarjeta_circulacion %}
+            <a href="{{ vehiculo.tarjeta_circulacion.url }}">Ver PDF</a>
+          {% else %}
+            <span class="text-body-secondary">Sin documento</span>
+          {% endif %}
+        </dd>
+      </dl>
+      <div class="d-flex flex-wrap gap-2">
+        {% if membresia.rol == "direccion" or membresia.rol == "recepcion" %}
+          <form method="post" action="{% url 'mantenimiento_vehiculo' escuela.slug vehiculo.pk %}">
+            {% csrf_token %}
+            {% if vehiculo.en_mantenimiento %}
+              <button name="accion" value="salir" class="btn btn-success">Regresar a servicio</button>
+            {% else %}
+              <button name="accion" value="entrar" class="btn btn-warning">Mandar a mantenimiento</button>
+            {% endif %}
+          </form>
+        {% endif %}
+        {% if membresia.rol == "direccion" %}
+          <a href="{% url 'editar_vehiculo' escuela.slug vehiculo.pk %}" class="btn btn-outline-primary">Editar</a>
+        {% endif %}
+        <a href="{% url 'vehiculos' escuela.slug %}" class="btn btn-link">Volver</a>
+      </div>
+    </div>
+  </div>
+{% endblock contenido %}
