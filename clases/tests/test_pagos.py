@@ -105,7 +105,8 @@ class PruebasComprar(BasePagos):
         parametros = crear.call_args.kwargs["params"]
         self.assertEqual(parametros["line_items"][0]["price_data"]["unit_amount"], 349950)
         self.assertEqual(parametros["line_items"][0]["price_data"]["currency"], "mxn")
-        self.assertEqual(parametros["payment_method_types"], ["card", "oxxo"])
+        self.assertEqual(parametros["allowed_payment_method_types"], ["card", "oxxo"])
+        self.assertNotIn("payment_method_types", parametros)  # la API actual lo rechaza
         self.assertEqual(parametros["client_reference_id"], str(compra.pk))
         # Una compra pendiente no da clases.
         self.assertEqual(reglas.saldo(self.alumno, self.escuela), {})

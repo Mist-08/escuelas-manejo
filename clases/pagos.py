@@ -74,7 +74,10 @@ class VistaComprarPaquete(MiembroEscuelaMixin, SingleObjectMixin, View):
             sesion = cliente_stripe().v1.checkout.sessions.create(
                 params={
                     "mode": "payment",
-                    "payment_method_types": ["card", "oxxo"],
+                    # Desde la API 2026-09-30 de Stripe, `payment_method_types` ya no existe en
+                    # Checkout: `allowed_payment_method_types` limita a tarjeta y OXXO (los que
+                    # estén activos en el Dashboard de la cuenta).
+                    "allowed_payment_method_types": ["card", "oxxo"],
                     "payment_method_options": {"oxxo": {"expires_after_days": DIAS_PARA_PAGAR_OXXO}},
                     "line_items": [
                         {
