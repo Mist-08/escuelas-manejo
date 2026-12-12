@@ -1,0 +1,28 @@
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Examen teórico</div>
+      {% if aprobo %}<div class="fs-5 text-success">Aprobado</div>{% else %}<div class="fs-5">Pendiente</div><a href="{% url 'examen' escuela.slug %}" class="small">Presentarlo</a>{% endif %}
+    </div></div>
+  </div>
+  {% for tipo, datos in saldo.items %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="text-body-secondary small">Prácticas · {% if tipo == "estandar" %}estándar{% else %}automático{% endif %}</div>
+        <div class="fs-5">{{ datos.disponibles }} disponibles</div>
+        <div class="small text-body-secondary">{{ datos.consumidas }} usadas de {{ datos.compradas }} compradas</div>
+        <div class="progress mt-2" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="{{ datos.compradas }}" aria-valuenow="{{ datos.consumidas }}">
+          <div class="progress-bar" style="width: {% widthratio datos.consumidas datos.compradas 100 %}%"></div>
+        </div>
+      </div></div>
+    </div>
+  {% empty %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="text-body-secondary small">Clases prácticas</div>
+        <div class="fs-5">Sin paquete</div>
+        <a href="{% url 'paquetes' escuela.slug %}" class="small">Ver paquetes</a>
+      </div></div>
+    </div>
+  {% endfor %}
+</div>

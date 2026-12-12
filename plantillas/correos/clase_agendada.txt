@@ -1,0 +1,15 @@
+{% autoescape off %}Hola:
+
+Quedó agendada una clase práctica en {{ escuela }}:
+
+Fecha: {{ clase.inicio|date:"l j \d\e F \d\e Y" }}, de {{ clase.inicio|time:"H:i" }} a {{ clase.fin|time:"H:i" }}
+Alumno: {{ clase.alumno.email }}
+Instructor: {{ clase.instructor.email }}
+Vehículo: {{ clase.vehiculo }} ({{ clase.get_tipo_vehiculo_display|lower }})
+
+Recuerda: si cancelas con menos de 24 horas, la clase cuenta como tomada.
+{{ url }}
+
+Saludos,
+El equipo de Volante
+{% endautoescape %}

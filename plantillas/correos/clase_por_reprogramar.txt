@@ -1,0 +1,10 @@
+{% autoescape off %}Hola:
+
+El vehículo {{ clase.vehiculo }} entró a mantenimiento, así que tu clase del {{ clase.inicio|date:"l j \d\e F" }} a las {{ clase.inicio|time:"H:i" }} en {{ escuela }} se debe reprogramar. No pierdes la clase.
+
+Elige otra hora aquí:
+{{ url }}
+
+Saludos,
+El equipo de Volante
+{% endautoescape %}

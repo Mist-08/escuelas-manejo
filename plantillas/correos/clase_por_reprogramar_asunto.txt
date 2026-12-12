@@ -1,0 +1,1 @@
+Tu clase del {{ clase.inicio|date:"j M, H:i" }} se debe reprogramar

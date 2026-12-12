@@ -1,0 +1,25 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Instructores · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <h2 class="h4">Instructores</h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Instructor</th><th>Desde</th><th>Próximas clases</th><th>Tomadas este mes</th></tr></thead>
+      <tbody>
+        {% for membresia_instructor in instructores %}
+          <tr>
+            <td>{{ membresia_instructor.usuario.email }}</td>
+            <td>{{ membresia_instructor.desde|date:"j M Y" }}</td>
+            <td>{{ membresia_instructor.proximas }}</td>
+            <td>{{ membresia_instructor.tomadas_mes }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-body-secondary">Todavía no hay instructores. Invítalos desde Miembros.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock contenido %}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+  <h1 style="color: #24467b; font-size: 22px;">Tu clase se debe reprogramar</h1>
+  <p>Hola:</p>
+  <p>El vehículo {{ clase.vehiculo }} entró a mantenimiento, así que tu clase del <strong>{{ clase.inicio|date:"l j \d\e F" }} a las {{ clase.inicio|time:"H:i" }}</strong> en {{ escuela }} se debe reprogramar. No pierdes la clase.</p>
+  <p>
+    <a href="{{ url }}"
+       style="background: #0d6efd; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none;">
+      Elegir otra hora
+    </a>
+  </p>
+  <p>Saludos,<br>El equipo de Volante</p>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Agendar clase · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  {% if membresia.rol == "alumno" %}{% include "clases/_saldo.html" %}{% endif %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <h2 class="h4">Agendar clase práctica</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button type="submit" class="btn btn-primary">Agendar</button>
+      </form>
+    </div>
+    <div class="col-lg-7">
+      <h2 class="h5">Disponibilidad · {{ fecha|date:"l j \d\e F" }} · {{ tipo.label }}</h2>
+      <form method="get" class="row g-2 mb-2">
+        <div class="col-auto"><input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}" class="form-control" aria-label="Fecha"></div>
+        <div class="col-auto">
+          <select name="tipo" class="form-select" aria-label="Transmisión">
+            <option value="estandar"{% if tipo == "estandar" %} selected{% endif %}>Estándar</option>
+            <option value="automatico"{% if tipo == "automatico" %} selected{% endif %}>Automático</option>
+          </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-outline-primary">Ver</button></div>
+      </form>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Hora</th><th>Vehículos libres</th><th>Instructores libres</th></tr></thead>
+          <tbody>
+            {% for fila in disponibilidad %}
+              <tr class="{% if fila.pasada or not fila.instructores %}text-body-secondary{% endif %}">
+                <td>{{ fila.hora|time:"H:i" }}</td>
+                <td>{% if fila.pasada %}—{% else %}{{ fila.vehiculos }}{% endif %}</td>
+                <td>
+                  {% if fila.pasada %}Ya pasó{% else %}
+                    {% for instructor in fila.instructores %}{{ instructor.email }}{% if not forloop.last %}, {% endif %}{% empty %}Sin lugar{% endfor %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock contenido %}

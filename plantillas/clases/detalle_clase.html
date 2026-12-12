@@ -1,0 +1,51 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Clase · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <h2 class="h4">Clase del {{ clase.inicio|date:"l j \d\e F, H:i" }}</h2>
+      <dl class="row">
+        <dt class="col-sm-4">Estado</dt><dd class="col-sm-8">{% include "clases/_estado.html" with estado=clase.estado texto=clase.get_estado_display %}</dd>
+        <dt class="col-sm-4">Horario</dt><dd class="col-sm-8">{{ clase.inicio|time:"H:i" }} a {{ clase.fin|time:"H:i" }}</dd>
+        <dt class="col-sm-4">Alumno</dt><dd class="col-sm-8">{{ clase.alumno.email }}</dd>
+        <dt class="col-sm-4">Instructor</dt><dd class="col-sm-8">{{ clase.instructor.email }}</dd>
+        <dt class="col-sm-4">Vehículo</dt><dd class="col-sm-8">{{ clase.vehiculo }} · {{ clase.get_tipo_vehiculo_display }}</dd>
+      </dl>
+      <div class="d-flex flex-wrap gap-2">
+        {% if puede_marcar %}
+          <form method="post" action="{% url 'clase_tomada' escuela.slug clase.pk %}">{% csrf_token %}
+            <button class="btn btn-success">Marcar como tomada</button>
+          </form>
+        {% endif %}
+        {% if puede_reprogramar %}
+          <a href="{% url 'reprogramar_clase' escuela.slug clase.pk %}" class="btn btn-primary">Reprogramar</a>
+        {% endif %}
+        {% if puede_cancelar %}
+          <form method="post" action="{% url 'cancelar_clase' escuela.slug clase.pk %}" class="d-flex gap-2">{% csrf_token %}
+            <input type="text" name="comentario" maxlength="300" class="form-control" placeholder="Motivo (opcional)" aria-label="Motivo">
+            <button class="btn btn-outline-danger text-nowrap">Cancelar clase</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if puede_cancelar and cancelacion_tardia %}
+        <p class="small text-danger mt-2">Faltan menos de 24 horas: si la cancelas, cuenta como clase tomada.</p>
+      {% endif %}
+      <a href="{% url 'clases' escuela.slug %}" class="btn btn-link px-0 mt-3">Volver a las clases</a>
+    </div>
+    <div class="col-lg-6">
+      <h2 class="h5">Historial</h2>
+      <ol class="list-group list-group-numbered">
+        {% for cambio in historial %}
+          <li class="list-group-item">
+            <div class="fw-semibold">{{ cambio.get_de_estado_display|default:"Nueva" }} → {{ cambio.get_a_estado_display }}</div>
+            <small class="text-body-secondary">{{ cambio.fecha|date:"j M Y, H:i" }} · {{ cambio.usuario.email }}</small>
+            {% if cambio.comentario %}<div>{{ cambio.comentario }}</div>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+{% endblock contenido %}

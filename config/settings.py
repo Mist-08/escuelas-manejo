@@ -219,6 +219,9 @@ ADMINS = [("Administración", correo) for correo in env.list("ADMINS", default=[
 
 ADMIN_URL = env.str("ADMIN_URL", default="admin/")
 
+# Dirección pública del sitio, para los enlaces de los correos que no salen de una petición.
+SITIO_URL = env.str("SITIO_URL", default="http://127.0.0.1:8000")
+
 # Formularios con Bootstrap
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"

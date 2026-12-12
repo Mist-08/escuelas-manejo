@@ -18,3 +18,13 @@ urlpatterns = [
         name="mantenimiento_vehiculo",
     ),
 ]
+
+urlpatterns += [
+    path("clases/", views.VistaClases.as_view(), name="clases"),
+    path("clases/agendar/", views.VistaAgendar.as_view(), name="agendar"),
+    path("clases/<uuid:pk>/", views.VistaDetalleClase.as_view(), name="detalle_clase"),
+    path("clases/<uuid:pk>/cancelar/", views.VistaCancelarClase.as_view(), name="cancelar_clase"),
+    path("clases/<uuid:pk>/tomada/", views.VistaClaseTomada.as_view(), name="clase_tomada"),
+    path("clases/<uuid:pk>/reprogramar/", views.VistaReprogramar.as_view(), name="reprogramar_clase"),
+    path("instructores/", views.VistaInstructores.as_view(), name="instructores"),
+]

@@ -1,0 +1,1 @@
+Clase agendada: {{ clase.inicio|date:"j M, H:i" }}

@@ -1,0 +1,1 @@
+Clase cancelada: {{ clase.inicio|date:"j M, H:i" }}

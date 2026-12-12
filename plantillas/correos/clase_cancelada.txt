@@ -1,0 +1,10 @@
+{% autoescape off %}Hola:
+
+Se canceló la clase práctica del {{ clase.inicio|date:"l j \d\e F" }} a las {{ clase.inicio|time:"H:i" }} en {{ escuela }}.
+
+{% if clase.estado == "cancelada_tarde" %}Se canceló con menos de 24 horas, así que cuenta como clase tomada.{% else %}La clase regresó al saldo del alumno.{% endif %}
+{{ url }}
+
+Saludos,
+El equipo de Volante
+{% endautoescape %}

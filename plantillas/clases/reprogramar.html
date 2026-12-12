@@ -1,0 +1,20 @@
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Reprogramar clase · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <h2 class="h4">Reprogramar clase</h2>
+      <p class="text-body-secondary">Antes era el {{ clase.inicio|date:"j \d\e F, H:i" }} en {{ clase.vehiculo }}. Se asignará un vehículo {{ clase.get_tipo_vehiculo_display|lower }} libre.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button type="submit" class="btn btn-primary">Reprogramar</button>
+        <a href="{% url 'detalle_clase' escuela.slug clase.pk %}" class="btn btn-link">Volver</a>
+      </form>
+    </div>
+  </div>
+{% endblock contenido %}
