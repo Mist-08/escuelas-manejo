@@ -6,9 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from escuelas.fabricas import agregar_miembro, crear_escuela, crear_usuario
-from escuelas.models import Escuela, Rol
-from examen.models import Intento
+from escuelas.fabricas import agregar_miembro, crear_escuela
+from escuelas.models import Rol
 
 from .. import reglas
 from ..models import Clase, Compra, Paquete, TipoVehiculo, Vehiculo
@@ -194,7 +193,7 @@ class PruebasIndicadores(TestCase):
     def test_cifras_del_mes(self):
         ahora = timezone.localtime()
         inicio = ahora.replace(hour=10, minute=0, second=0, microsecond=0)
-        tomada = Clase.objects.create(
+        Clase.objects.create(
             escuela=self.escuela,
             alumno=self.alumno,
             instructor=self.instructor,

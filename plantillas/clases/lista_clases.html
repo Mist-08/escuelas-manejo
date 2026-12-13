@@ -15,7 +15,7 @@
 
   <form method="get" class="row g-2 mb-3 p-3 bg-white border rounded-3">
     {% if membresia.rol != "alumno" %}
-      <div class="col-sm">
+      <div class="col-12 col-lg">
         <input type="search" name="q" value="{{ request.GET.q }}" class="form-control"
                placeholder="Alumno, instructor, placas o auto" aria-label="Buscar">
       </div>

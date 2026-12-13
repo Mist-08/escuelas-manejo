@@ -19,7 +19,7 @@
               <h3 class="h5 card-title">{{ paquete.nombre }}</h3>
               <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">{{ paquete.get_tipo_display }}</span>
             </div>
-            <p class="fs-2 fw-bold mb-2 text-primary">${{ paquete.precio }}</p>
+            <p class="fs-2 fw-bold mb-2 text-primary">${{ paquete.precio|floatformat:"2g" }}</p>
             <ul class="list-unstyled mb-2">
               {% if paquete.clases_teoricas %}<li><i class="bi bi-journal-text text-primary me-2"></i>{{ paquete.clases_teoricas }} clases teóricas</li>{% endif %}
               {% if paquete.clases_practicas %}<li><i class="bi bi-car-front text-primary me-2"></i>{{ paquete.clases_practicas }} clases prácticas</li>{% endif %}

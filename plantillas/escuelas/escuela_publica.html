@@ -23,7 +23,7 @@
       <div class="col">
         <div class="card h-100"><div class="card-body">
           <div class="d-flex justify-content-between"><h3 class="h5">{{ paquete.nombre }}</h3><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis align-self-start">{{ paquete.get_tipo_display }}</span></div>
-          <p class="fs-3 fw-bold mb-1 text-primary">${{ paquete.precio }}</p>
+          <p class="fs-3 fw-bold mb-1 text-primary">${{ paquete.precio|floatformat:"2g" }}</p>
           <p class="mb-0 small">{% if paquete.clases_teoricas %}{{ paquete.clases_teoricas }} teóricas{% endif %}{% if paquete.clases_teoricas and paquete.clases_practicas %} · {% endif %}{% if paquete.clases_practicas %}{{ paquete.clases_practicas }} prácticas{% endif %}</p>
         </div></div>
       </div>

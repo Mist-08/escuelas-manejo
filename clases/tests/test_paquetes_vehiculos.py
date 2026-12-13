@@ -144,6 +144,18 @@ class PruebasPaquetes(EscuelaConRolesMixin, TestCase):
         paquete = Paquete.objects.get(nombre="Completo")
         self.assertEqual(paquete.escuela, self.escuela)
 
+    def test_direccion_edita_un_paquete(self):
+        self.client.force_login(self.direccion)
+        respuesta = self.client.post(
+            reverse("editar_paquete", args=[self.escuela.slug, self.paquete.pk]),
+            self.datos(nombre=self.paquete.nombre, precio="2750.00", activo="on"),
+            follow=True,
+        )
+        self.assertRedirects(respuesta, reverse("paquetes", args=[self.escuela.slug]))
+        self.assertContains(respuesta, f"Paquete {self.paquete.nombre} actualizado.")
+        self.paquete.refresh_from_db()
+        self.assertEqual(str(self.paquete.precio), "2750.00")
+
     def datos(self, **cambios):
         datos = {
             "nombre": "Nuevo",

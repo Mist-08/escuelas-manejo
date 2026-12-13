@@ -16,7 +16,7 @@
         </div>
         <p class="mt-4 mb-0 text-white-50">
           {% if user.is_authenticated %}Hola, {{ user.nombre_visible }}. Qué bueno verte de nuevo.
-          <a href="{% url 'mis_escuelas' %}" class="link-light fw-semibold ms-1">Ir a mis escuelas <i class="bi bi-arrow-right"></i></a>
+          <a href="{% url 'mis_escuelas' %}" class="link-light fw-semibold ms-1 text-nowrap">Ir a mis escuelas <i class="bi bi-arrow-right"></i></a>
           {% else %}Te damos la bienvenida.{% endif %}
         </p>
       </div>

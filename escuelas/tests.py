@@ -3,7 +3,6 @@ import shutil
 import tempfile
 import uuid
 from datetime import timedelta
-from unittest.mock import patch
 
 from django.contrib.auth.models import Group, Permission
 from django.core import mail
@@ -17,7 +16,6 @@ from django.utils import timezone
 
 from .archivos import validar_pdf
 from .fabricas import (
-    CLAVE,
     agregar_miembro,
     crear_escuela,
     crear_usuario,

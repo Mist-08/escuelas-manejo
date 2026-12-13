@@ -16,8 +16,8 @@
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body dato"><span class="icono verde"><i class="bi bi-cash-coin"></i></span><div>
-      <div class="etiqueta">Ingresos</div><div class="valor">${{ ingresos.total|floatformat:2 }}</div>
-      <div class="small text-body-secondary mt-1">{{ ingresos.compras }} compra{{ ingresos.compras|pluralize }} · tarjeta ${{ ingresos.tarjeta|floatformat:0 }} · OXXO ${{ ingresos.oxxo|floatformat:0 }}</div>
+      <div class="etiqueta">Ingresos</div><div class="valor">${{ ingresos.total|floatformat:"2g" }}</div>
+      <div class="small text-body-secondary mt-1">{{ ingresos.compras }} compra{{ ingresos.compras|pluralize }} · tarjeta ${{ ingresos.tarjeta|floatformat:"0g" }} · OXXO ${{ ingresos.oxxo|floatformat:"0g" }}</div>
     </div></div></div></div>
     <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body dato"><span class="icono "><i class="bi bi-check2-circle"></i></span><div>
       <div class="etiqueta">Clases tomadas</div><div class="valor">{{ resumen.tomada }}</div>

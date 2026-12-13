@@ -1,5 +1,4 @@
 from datetime import datetime, time, timedelta
-from decimal import Decimal
 from unittest.mock import patch
 
 from django.core import mail
@@ -13,7 +12,7 @@ from escuelas.models import Rol
 from examen.models import Intento
 
 from .. import reglas
-from ..models import Clase, Compra, HistorialClase, Paquete, TipoVehiculo, Vehiculo
+from ..models import Clase, Compra, TipoVehiculo, Vehiculo
 from .test_paquetes_vehiculos import crear_paquete, crear_vehiculo
 
 ESTANDAR, AUTOMATICO = TipoVehiculo.ESTANDAR, TipoVehiculo.AUTOMATICO

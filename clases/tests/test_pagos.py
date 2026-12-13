@@ -234,7 +234,7 @@ class PruebasWebhook(BasePagos):
         self.assertEqual(reglas.disponibles(self.alumno, self.escuela, "estandar"), 10)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Pago confirmado", mail.outbox[0].subject)
-        self.assertIn("3499.50", mail.outbox[0].body)
+        self.assertIn("$3,499.50", mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].alternatives[0].mimetype, "text/html")
 
     def test_evento_repetido_no_duplica_nada(self):

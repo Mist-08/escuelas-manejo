@@ -8,27 +8,27 @@
   <h1 class="h2 mb-1">Encuentra tu escuela de manejo</h1>
   <p class="lead mb-3">Compara paquetes, transmisión y precio de las escuelas aprobadas.</p>
   <form method="get" class="row g-2" role="search">
-    <div class="col-md-4">
+    <div class="col-12 col-lg-4">
       <input type="search" name="q" value="{{ request.GET.q }}" class="form-control"
              placeholder="Nombre, colonia o paquete" aria-label="Buscar">
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-3 col-lg-2">
       <select name="transmision" class="form-select" aria-label="Transmisión">
-        <option value="">Cualquier transmisión</option>
+        <option value="">Transmisión</option>
         {% for valor, texto in transmisiones %}<option value="{{ valor }}"{% if request.GET.transmision == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-3 col-lg-2">
       <select name="tipo" class="form-select" aria-label="Tipo de paquete">
-        <option value="">Cualquier paquete</option>
+        <option value="">Paquete</option>
         {% for valor, texto in tipos %}<option value="{{ valor }}"{% if request.GET.tipo == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-3 col-lg-2">
       <input type="number" name="precio_max" value="{{ request.GET.precio_max }}" min="0" step="1"
-             class="form-control" placeholder="Precio máximo" aria-label="Precio máximo">
+             class="form-control" placeholder="Precio máx." aria-label="Precio máximo">
     </div>
-    <div class="col-6 col-md-2 d-grid"><button class="btn btn-acento"><i class="bi bi-search me-1"></i>Buscar</button></div>
+    <div class="col-6 col-md-3 col-lg-2 d-grid"><button class="btn btn-acento"><i class="bi bi-search me-1"></i>Buscar</button></div>
   </form>
   </div>
 
@@ -44,10 +44,10 @@
               {% else %}
                 <span class="logo-escuela bg-primary-subtle" style="width:72px;height:72px;flex-basis:72px">{{ escuela.nombre|slice:":1"|upper }}</span>
               {% endif %}
-              <div>
+              <div class="min-w-0">
                 <h2 class="h5 card-title mb-1">{{ escuela.nombre }}</h2>
                 <p class="mb-1 small text-body-secondary"><i class="bi bi-geo-alt me-1"></i>{{ escuela.direccion }}</p>
-                {% if escuela.precio_desde %}<p class="mb-0"><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis fs-6 fw-semibold">Paquetes desde ${{ escuela.precio_desde|floatformat:2 }}</span></p>{% endif %}
+                {% if escuela.precio_desde %}<p class="mb-0"><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis fw-semibold text-wrap text-start">Paquetes desde ${{ escuela.precio_desde|floatformat:"2g" }}</span></p>{% endif %}
               </div>
             </div>
           </a>

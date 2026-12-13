@@ -13,7 +13,7 @@
             {% include "clases/_estado_compra.html" %}
           </div>
           <dl class="row mb-0">
-            <dt class="col-sm-5">Monto</dt><dd class="col-sm-7">${{ compra.precio }} MXN</dd>
+            <dt class="col-sm-5">Monto</dt><dd class="col-sm-7">${{ compra.precio|floatformat:"2g" }} MXN</dd>
             {% if compra.clases_teoricas %}<dt class="col-sm-5">Clases teóricas</dt><dd class="col-sm-7">{{ compra.clases_teoricas }}</dd>{% endif %}
             {% if compra.clases_practicas %}<dt class="col-sm-5">Clases prácticas</dt><dd class="col-sm-7">{{ compra.clases_practicas }} · {{ compra.get_tipo_vehiculo_display }}</dd>{% endif %}
             {% if membresia.rol != "alumno" %}<dt class="col-sm-5">Alumno</dt><dd class="col-sm-7">{{ compra.alumno.nombre_visible }}</dd>{% endif %}
