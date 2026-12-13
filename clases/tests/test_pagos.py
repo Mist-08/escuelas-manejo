@@ -22,7 +22,9 @@ SECRETO = "whsec_prueba"
 
 def firmar(cuerpo, secreto=SECRETO):
     marca = int(time.time())
-    firma = hmac.new(secreto.encode(), f"{marca}.{cuerpo}".encode(), hashlib.sha256).hexdigest()
+    firma = hmac.new(
+        secreto.encode(), f"{marca}.{cuerpo}".encode(), hashlib.sha256
+    ).hexdigest()
     return f"t={marca},v1={firma}"
 
 
@@ -54,7 +56,12 @@ class BasePagos(TestCase):
         cls.alumno = agregar_miembro(cls.escuela, "alumno", Rol.ALUMNO)
         cls.alumno2 = agregar_miembro(cls.escuela, "alumno2", Rol.ALUMNO)
         cls.paquete = crear_paquete(
-            cls.escuela, "Completo", Paquete.Tipo.MIXTO, teoricas=5, practicas=10, precio="3499.50"
+            cls.escuela,
+            "Completo",
+            Paquete.Tipo.MIXTO,
+            teoricas=5,
+            practicas=10,
+            precio="3499.50",
         )
         cls.otra = crear_escuela("Autoescuela Norte")
         cls.ajeno = agregar_miembro(cls.otra, "ajeno", Rol.ALUMNO)
@@ -96,14 +103,32 @@ class PruebasComprar(BasePagos):
             # Un precio enviado a mano se ignora: el monto sale del paquete.
             {"tipo_vehiculo": "automatico", "precio": "1.00", "unit_amount": "100"},
         )
-        self.assertRedirects(respuesta, "https://checkout.stripe.com/c/pay/cs_test_nueva", fetch_redirect_response=False)
+        self.assertRedirects(
+            respuesta,
+            "https://checkout.stripe.com/c/pay/cs_test_nueva",
+            fetch_redirect_response=False,
+        )
         compra = Compra.objects.get()
         self.assertEqual(
-            (compra.estado, compra.precio, compra.tipo_vehiculo, compra.clases_practicas, compra.sesion_stripe),
-            (Compra.Estado.PENDIENTE, Decimal("3499.50"), "automatico", 10, "cs_test_nueva"),
+            (
+                compra.estado,
+                compra.precio,
+                compra.tipo_vehiculo,
+                compra.clases_practicas,
+                compra.sesion_stripe,
+            ),
+            (
+                Compra.Estado.PENDIENTE,
+                Decimal("3499.50"),
+                "automatico",
+                10,
+                "cs_test_nueva",
+            ),
         )
         parametros = crear.call_args.kwargs["params"]
-        self.assertEqual(parametros["line_items"][0]["price_data"]["unit_amount"], 349950)
+        self.assertEqual(
+            parametros["line_items"][0]["price_data"]["unit_amount"], 349950
+        )
         self.assertEqual(parametros["line_items"][0]["price_data"]["currency"], "mxn")
         self.assertEqual(parametros["allowed_payment_method_types"], ["card", "oxxo"])
         self.assertNotIn("payment_method_types", parametros)  # la API actual lo rechaza
@@ -115,49 +140,84 @@ class PruebasComprar(BasePagos):
     def test_paquete_con_practicas_exige_transmision(self, cliente):
         self.client.force_login(self.alumno)
         for tipo in ["", "manual"]:
-            respuesta = self.client.post(self.url("comprar_paquete", self.paquete.pk), {"tipo_vehiculo": tipo}, follow=True)
+            respuesta = self.client.post(
+                self.url("comprar_paquete", self.paquete.pk),
+                {"tipo_vehiculo": tipo},
+                follow=True,
+            )
             self.assertContains(respuesta, "Elige si tus clases prácticas")
         self.assertFalse(Compra.objects.exists())
         cliente.assert_not_called()
 
     @patch("clases.pagos.cliente_stripe")
     def test_paquete_teorico_no_pide_transmision(self, cliente):
-        teorico = crear_paquete(self.escuela, "Teoría", Paquete.Tipo.TEORICO, teoricas=8, practicas=0, precio="900")
+        teorico = crear_paquete(
+            self.escuela,
+            "Teoría",
+            Paquete.Tipo.TEORICO,
+            teoricas=8,
+            practicas=0,
+            precio="900",
+        )
         sesion = cliente.return_value.v1.checkout.sessions.create.return_value
         sesion.id, sesion.url = "cs_test_teoria", "https://checkout.stripe.com/x"
         self.client.force_login(self.alumno)
-        self.client.post(self.url("comprar_paquete", teorico.pk), {"tipo_vehiculo": "estandar"})
+        self.client.post(
+            self.url("comprar_paquete", teorico.pk), {"tipo_vehiculo": "estandar"}
+        )
         self.assertEqual(Compra.objects.get().tipo_vehiculo, "")
 
     @patch("clases.pagos.cliente_stripe")
     def test_solo_alumnos_compran_y_solo_paquetes_activos_de_su_escuela(self, cliente):
-        for usuario, codigo in [(self.direccion, 403), (self.recepcion, 403), (self.instructor, 403), (self.ajeno, 404)]:
+        for usuario, codigo in [
+            (self.direccion, 403),
+            (self.recepcion, 403),
+            (self.instructor, 403),
+            (self.ajeno, 404),
+        ]:
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
-                respuesta = self.client.post(self.url("comprar_paquete", self.paquete.pk), {"tipo_vehiculo": "estandar"})
+                respuesta = self.client.post(
+                    self.url("comprar_paquete", self.paquete.pk),
+                    {"tipo_vehiculo": "estandar"},
+                )
                 self.assertEqual(respuesta.status_code, codigo)
         inactivo = crear_paquete(self.escuela, "Viejo", activo=False)
         ajeno = crear_paquete(self.otra, "De otra")
         self.client.force_login(self.alumno)
         for paquete in [inactivo, ajeno]:
-            respuesta = self.client.post(self.url("comprar_paquete", paquete.pk), {"tipo_vehiculo": "estandar"})
+            respuesta = self.client.post(
+                self.url("comprar_paquete", paquete.pk), {"tipo_vehiculo": "estandar"}
+            )
             self.assertEqual(respuesta.status_code, 404)
         self.client.logout()
-        self.assertEqual(self.client.post(self.url("comprar_paquete", self.paquete.pk)).status_code, 302)
+        self.assertEqual(
+            self.client.post(self.url("comprar_paquete", self.paquete.pk)).status_code,
+            302,
+        )
         self.assertFalse(Compra.objects.exists())
         cliente.assert_not_called()
 
     @patch("clases.pagos.cliente_stripe")
     def test_si_stripe_falla_se_avisa_y_no_queda_pendiente(self, cliente):
-        cliente.return_value.v1.checkout.sessions.create.side_effect = stripe.APIConnectionError("sin red")
+        cliente.return_value.v1.checkout.sessions.create.side_effect = (
+            stripe.APIConnectionError("sin red")
+        )
         self.client.force_login(self.alumno)
-        respuesta = self.client.post(self.url("comprar_paquete", self.paquete.pk), {"tipo_vehiculo": "estandar"}, follow=True)
+        respuesta = self.client.post(
+            self.url("comprar_paquete", self.paquete.pk),
+            {"tipo_vehiculo": "estandar"},
+            follow=True,
+        )
         self.assertContains(respuesta, "No pudimos conectar con el servicio de pagos")
         self.assertEqual(Compra.objects.get().estado, Compra.Estado.CANCELADA)
 
     def test_comprar_no_acepta_get(self):
         self.client.force_login(self.alumno)
-        self.assertEqual(self.client.get(self.url("comprar_paquete", self.paquete.pk)).status_code, 405)
+        self.assertEqual(
+            self.client.get(self.url("comprar_paquete", self.paquete.pk)).status_code,
+            405,
+        )
 
 
 class PruebasWebhook(BasePagos):
@@ -166,7 +226,10 @@ class PruebasWebhook(BasePagos):
         respuesta = self.webhook(evento("checkout.session.completed"))
         self.assertEqual(respuesta.status_code, 200)
         compra.refresh_from_db()
-        self.assertEqual((compra.estado, compra.metodo), (Compra.Estado.PAGADA, Compra.Metodo.TARJETA))
+        self.assertEqual(
+            (compra.estado, compra.metodo),
+            (Compra.Estado.PAGADA, Compra.Metodo.TARJETA),
+        )
         self.assertIsNotNone(compra.pagada)
         self.assertEqual(reglas.disponibles(self.alumno, self.escuela, "estandar"), 10)
         self.assertEqual(len(mail.outbox), 1)
@@ -190,8 +253,12 @@ class PruebasWebhook(BasePagos):
     def test_firma_falsa_o_sin_firma(self):
         compra = self.compra()
         cuerpo = evento("checkout.session.completed")
-        self.assertEqual(self.webhook(cuerpo, firmar(cuerpo, "whsec_otro")).status_code, 400)
-        respuesta = self.client.post(reverse("webhook_stripe"), cuerpo, content_type="application/json")
+        self.assertEqual(
+            self.webhook(cuerpo, firmar(cuerpo, "whsec_otro")).status_code, 400
+        )
+        respuesta = self.client.post(
+            reverse("webhook_stripe"), cuerpo, content_type="application/json"
+        )
         self.assertEqual(respuesta.status_code, 400)
         compra.refresh_from_db()
         self.assertEqual(compra.estado, Compra.Estado.PENDIENTE)
@@ -211,16 +278,24 @@ class PruebasWebhook(BasePagos):
         compra = self.compra()
         self.webhook(evento("checkout.session.completed", pagada=False))
         compra.refresh_from_db()
-        self.assertEqual((compra.estado, compra.metodo), (Compra.Estado.PENDIENTE, Compra.Metodo.OXXO))
+        self.assertEqual(
+            (compra.estado, compra.metodo),
+            (Compra.Estado.PENDIENTE, Compra.Metodo.OXXO),
+        )
         self.assertEqual(reglas.saldo(self.alumno, self.escuela), {})
         self.assertEqual(len(mail.outbox), 0)
         self.webhook(evento("checkout.session.async_payment_succeeded"))
         compra.refresh_from_db()
-        self.assertEqual((compra.estado, compra.metodo), (Compra.Estado.PAGADA, Compra.Metodo.OXXO))
+        self.assertEqual(
+            (compra.estado, compra.metodo), (Compra.Estado.PAGADA, Compra.Metodo.OXXO)
+        )
         self.assertIn("en OXXO", mail.outbox[0].body)
 
     def test_oxxo_vencido_o_fallido_se_cancela(self):
-        for tipo, sesion in [("checkout.session.async_payment_failed", "cs_a"), ("checkout.session.expired", "cs_b")]:
+        for tipo, sesion in [
+            ("checkout.session.async_payment_failed", "cs_a"),
+            ("checkout.session.expired", "cs_b"),
+        ]:
             compra = self.compra(sesion=sesion)
             self.webhook(evento(tipo, sesion_id=sesion))
             compra.refresh_from_db()
@@ -234,7 +309,9 @@ class PruebasWebhook(BasePagos):
 
     def test_evento_desconocido_se_ignora(self):
         self.compra()
-        self.assertEqual(self.webhook(evento("payment_intent.created")).status_code, 200)
+        self.assertEqual(
+            self.webhook(evento("payment_intent.created")).status_code, 200
+        )
         self.assertEqual(Compra.objects.get().estado, Compra.Estado.PENDIENTE)
 
 
@@ -246,30 +323,49 @@ class PruebasVistasCompras(BasePagos):
         respuesta = self.client.get(self.url("compras"))
         self.assertContains(respuesta, self.url("detalle_compra", mia.pk))
         self.assertNotContains(respuesta, self.url("detalle_compra", de_otro.pk))
-        self.assertEqual(self.client.get(self.url("detalle_compra", de_otro.pk)).status_code, 404)
-        for usuario, codigo in [(self.recepcion, 200), (self.direccion, 200), (self.instructor, 403), (self.ajeno, 404)]:
+        self.assertEqual(
+            self.client.get(self.url("detalle_compra", de_otro.pk)).status_code, 404
+        )
+        for usuario, codigo in [
+            (self.recepcion, 200),
+            (self.direccion, 200),
+            (self.instructor, 403),
+            (self.ajeno, 404),
+        ]:
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
-                self.assertEqual(self.client.get(self.url("compras")).status_code, codigo)
-                self.assertEqual(self.client.get(self.url("detalle_compra", de_otro.pk)).status_code, codigo)
+                self.assertEqual(
+                    self.client.get(self.url("compras")).status_code, codigo
+                )
+                self.assertEqual(
+                    self.client.get(self.url("detalle_compra", de_otro.pk)).status_code,
+                    codigo,
+                )
 
     def test_regreso_sin_pagar_muestra_mensaje_claro(self):
         compra = self.compra()
         self.client.force_login(self.alumno)
-        respuesta = self.client.get(self.url("detalle_compra", compra.pk) + "?cancelado=1")
+        respuesta = self.client.get(
+            self.url("detalle_compra", compra.pk) + "?cancelado=1"
+        )
         self.assertContains(respuesta, "No se completó el pago y no se te cobró nada")
 
     def test_oxxo_pendiente_explica_que_falta_pagar(self):
         compra = self.compra()
         Compra.objects.filter(pk=compra.pk).update(metodo=Compra.Metodo.OXXO)
         self.client.force_login(self.alumno)
-        respuesta = self.client.get(self.url("detalle_compra", compra.pk) + "?session_id=cs_test_1")
+        respuesta = self.client.get(
+            self.url("detalle_compra", compra.pk) + "?session_id=cs_test_1"
+        )
         self.assertContains(respuesta, "Pendiente de pago en OXXO")
         self.assertContains(respuesta, "Paga en cualquier OXXO")
 
     def test_lista_sin_n_mas_1(self):
         for numero in range(6):
-            self.compra(alumno=self.alumno2 if numero % 2 else self.alumno, sesion=f"cs_{numero}")
+            self.compra(
+                alumno=self.alumno2 if numero % 2 else self.alumno,
+                sesion=f"cs_{numero}",
+            )
         self.client.force_login(self.recepcion)
         self.client.get(self.url("compras"))
         with self.assertNumQueries(8):

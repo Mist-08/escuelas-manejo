@@ -47,7 +47,10 @@ class VistaComprarPaquete(MiembroEscuelaMixin, SingleObjectMixin, View):
         tipo = request.POST.get("tipo_vehiculo", "")
         if paquete.clases_practicas:
             if tipo not in TipoVehiculo.values:
-                messages.error(request, "Elige si tus clases prácticas serán en estándar o automático.")
+                messages.error(
+                    request,
+                    "Elige si tus clases prácticas serán en estándar o automático.",
+                )
                 return redirect("paquetes", slug=self.escuela.slug)
         else:
             tipo = ""
@@ -64,8 +67,16 @@ class VistaComprarPaquete(MiembroEscuelaMixin, SingleObjectMixin, View):
         descripcion += ", ".join(
             texto
             for texto in [
-                f"{paquete.clases_teoricas} teóricas" if paquete.clases_teoricas else "",
-                f"{paquete.clases_practicas} prácticas ({TipoVehiculo(tipo).label.lower()})" if tipo else "",
+                (
+                    f"{paquete.clases_teoricas} teóricas"
+                    if paquete.clases_teoricas
+                    else ""
+                ),
+                (
+                    f"{paquete.clases_practicas} prácticas ({TipoVehiculo(tipo).label.lower()})"
+                    if tipo
+                    else ""
+                ),
             ]
             if texto
         )
@@ -78,7 +89,9 @@ class VistaComprarPaquete(MiembroEscuelaMixin, SingleObjectMixin, View):
                     # Checkout: `allowed_payment_method_types` limita a tarjeta y OXXO (los que
                     # estén activos en el Dashboard de la cuenta).
                     "allowed_payment_method_types": ["card", "oxxo"],
-                    "payment_method_options": {"oxxo": {"expires_after_days": DIAS_PARA_PAGAR_OXXO}},
+                    "payment_method_options": {
+                        "oxxo": {"expires_after_days": DIAS_PARA_PAGAR_OXXO}
+                    },
                     "line_items": [
                         {
                             "price_data": {
@@ -94,16 +107,24 @@ class VistaComprarPaquete(MiembroEscuelaMixin, SingleObjectMixin, View):
                     ],
                     "customer_email": request.user.email,
                     "client_reference_id": str(compra.pk),
-                    "metadata": {"compra": str(compra.pk), "escuela": self.escuela.slug},
+                    "metadata": {
+                        "compra": str(compra.pk),
+                        "escuela": self.escuela.slug,
+                    },
                     "success_url": detalle + "?session_id={CHECKOUT_SESSION_ID}",
                     "cancel_url": detalle + "?cancelado=1",
                 }
             )
         except stripe.StripeError as error:
-            registro.warning("Stripe rechazó la sesión de la compra %s: %s", compra.pk, error)
+            registro.warning(
+                "Stripe rechazó la sesión de la compra %s: %s", compra.pk, error
+            )
             compra.estado = Compra.Estado.CANCELADA
             compra.save(update_fields=["estado"])
-            messages.error(request, "No pudimos conectar con el servicio de pagos. Intenta más tarde.")
+            messages.error(
+                request,
+                "No pudimos conectar con el servicio de pagos. Intenta más tarde.",
+            )
             return redirect("paquetes", slug=self.escuela.slug)
         compra.sesion_stripe = sesion.id
         compra.save(update_fields=["sesion_stripe"])
@@ -165,14 +186,17 @@ def marcar_pagada(sesion_id, metodo):
         sesion_stripe=sesion_id, estado=Compra.Estado.PENDIENTE
     ).update(estado=Compra.Estado.PAGADA, pagada=timezone.now(), metodo=metodo)
     if cambiadas:
-        compra = Compra.objects.select_related("alumno", "paquete", "escuela").get(sesion_stripe=sesion_id)
+        compra = Compra.objects.select_related("alumno", "paquete", "escuela").get(
+            sesion_stripe=sesion_id
+        )
         enviar_aviso(
             "pago_confirmado",
             [compra.alumno.email],
             {
                 "compra": compra,
                 "escuela": compra.escuela,
-                "url": settings.SITIO_URL.rstrip("/") + reverse("clases", args=[compra.escuela.slug]),
+                "url": settings.SITIO_URL.rstrip("/")
+                + reverse("clases", args=[compra.escuela.slug]),
             },
         )
     return cambiadas
@@ -196,13 +220,16 @@ def webhook_stripe(request):
             marcar_pagada(sesion.id, Compra.Metodo.TARJETA)
         else:
             # OXXO: se generó la ficha, pero el dinero llega después.
-            Compra.objects.filter(sesion_stripe=sesion.id, estado=Compra.Estado.PENDIENTE).update(
-                metodo=Compra.Metodo.OXXO
-            )
+            Compra.objects.filter(
+                sesion_stripe=sesion.id, estado=Compra.Estado.PENDIENTE
+            ).update(metodo=Compra.Metodo.OXXO)
     elif evento.type == "checkout.session.async_payment_succeeded":
         marcar_pagada(sesion.id, Compra.Metodo.OXXO)
-    elif evento.type in ("checkout.session.async_payment_failed", "checkout.session.expired"):
-        Compra.objects.filter(sesion_stripe=sesion.id, estado=Compra.Estado.PENDIENTE).update(
-            estado=Compra.Estado.CANCELADA
-        )
+    elif evento.type in (
+        "checkout.session.async_payment_failed",
+        "checkout.session.expired",
+    ):
+        Compra.objects.filter(
+            sesion_stripe=sesion.id, estado=Compra.Estado.PENDIENTE
+        ).update(estado=Compra.Estado.CANCELADA)
     return HttpResponse()

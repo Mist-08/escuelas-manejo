@@ -29,7 +29,9 @@ class ExamenNoDisponible(Exception):
 
 
 def aprobo_examen(alumno, escuela):
-    return Intento.objects.filter(escuela=escuela, alumno=alumno, aprobado=True).exists()
+    return Intento.objects.filter(
+        escuela=escuela, alumno=alumno, aprobado=True
+    ).exists()
 
 
 def motivo_para_no_iniciar(intentos, ahora=None):
@@ -45,7 +47,9 @@ def motivo_para_no_iniciar(intentos, ahora=None):
     if intentos:
         siguiente = intentos[-1].inicio + timedelta(hours=HORAS_ENTRE_INTENTOS)
         if ahora < siguiente:
-            cuando = date_format(timezone.localtime(siguiente), "j \\d\\e F \\a \\l\\a\\s H:i")
+            cuando = date_format(
+                timezone.localtime(siguiente), "j \\d\\e F \\a \\l\\a\\s H:i"
+            )
             return f"Debes esperar {HORAS_ENTRE_INTENTOS} horas entre intentos: podrás hacerlo el {cuando}."
     return None
 
@@ -71,7 +75,9 @@ def iniciar_intento(alumno, escuela, ahora=None):
     with transaction.atomic():
         # Bloquea la membresía: dos clics a la vez no crean dos intentos.
         Membresia.objects.select_for_update().get(escuela=escuela, usuario=alumno)
-        intentos = list(Intento.objects.filter(escuela=escuela, alumno=alumno).order_by("numero"))
+        intentos = list(
+            Intento.objects.filter(escuela=escuela, alumno=alumno).order_by("numero")
+        )
         for intento in intentos:
             if intento.en_curso:
                 return intento
@@ -80,7 +86,9 @@ def iniciar_intento(alumno, escuela, ahora=None):
             raise ExamenNoDisponible(motivo)
         preguntas = elegir_preguntas(escuela)
         if not preguntas:
-            raise ExamenNoDisponible("La escuela todavía no tiene preguntas para el examen.")
+            raise ExamenNoDisponible(
+                "La escuela todavía no tiene preguntas para el examen."
+            )
         intento = Intento.objects.create(
             escuela=escuela, alumno=alumno, numero=len(intentos) + 1, inicio=ahora
         )
@@ -118,10 +126,14 @@ def entregar_intento(intento_id, elegidas, ahora=None):
         intento.total = len(respuestas)
         intento.aciertos = aciertos
         intento.calificacion = (
-            Decimal(100 * aciertos / len(respuestas)).quantize(Decimal("0.01")) if respuestas else 0
+            Decimal(100 * aciertos / len(respuestas)).quantize(Decimal("0.01"))
+            if respuestas
+            else 0
         )
         intento.aprobado = a_tiempo and intento.calificacion >= CALIFICACION_MINIMA
-        intento.save(update_fields=["entregado", "total", "aciertos", "calificacion", "aprobado"])
+        intento.save(
+            update_fields=["entregado", "total", "aciertos", "calificacion", "aprobado"]
+        )
     return intento, a_tiempo
 
 

@@ -53,7 +53,9 @@ class PruebasRegistro(TestCase):
         )
         self.assertRedirects(respuesta, reverse("account_email_verification_sent"))
         self.assertFalse(respuesta.wsgi_request.user.is_authenticated)
-        self.assertTrue(get_user_model().objects.filter(email="lectora@ejemplo.mx").exists())
+        self.assertTrue(
+            get_user_model().objects.filter(email="lectora@ejemplo.mx").exists()
+        )
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(
             mail.outbox[0].subject,
@@ -150,7 +152,8 @@ class PruebasCorreo(TestCase):
         respuesta = self.client.get(self.enlace_del_correo(), follow=True)
         formulario = respuesta.redirect_chain[-1][0]
         respuesta = self.client.post(
-            formulario, {"password1": "Clave-nueva-2026", "password2": "Clave-nueva-2026"}
+            formulario,
+            {"password1": "Clave-nueva-2026", "password2": "Clave-nueva-2026"},
         )
         self.assertRedirects(respuesta, reverse("account_reset_password_from_key_done"))
         usuario.refresh_from_db()
@@ -173,6 +176,80 @@ class PruebasRedesSociales(TestCase):
         respuesta = self.client.get(reverse("account_login"))
         self.assertContains(respuesta, "Continuar con GitHub")
 
+    def test_los_cuatro_proveedores_del_curso(self):
+        """Discord, GitHub, GitLab y Google: cada uno con su botón y su ícono."""
+        for proveedor, nombre in [
+            ("discord", "Discord"),
+            ("github", "GitHub"),
+            ("gitlab", "GitLab"),
+            ("google", "Google"),
+        ]:
+            SocialApp.objects.create(
+                provider=proveedor,
+                name=nombre,
+                client_id=f"id-{proveedor}",
+                secret="secreto",
+            )
+        respuesta = self.client.get(reverse("account_login"))
+        for proveedor, nombre in [
+            ("discord", "Discord"),
+            ("github", "GitHub"),
+            ("gitlab", "GitLab"),
+            ("google", "Google"),
+        ]:
+            with self.subTest(proveedor=proveedor):
+                self.assertContains(respuesta, f"Continuar con {nombre}")
+                self.assertContains(respuesta, f"bi bi-{proveedor}")
+                self.assertContains(respuesta, reverse(f"{proveedor}_login"))
+
+    def test_boton_redirige_al_proveedor(self):
+        """El botón manda a GitHub con el client_id y la URL de retorno; el secreto nunca viaja."""
+        SocialApp.objects.create(
+            provider="github",
+            name="GitHub",
+            client_id="id-de-prueba",
+            secret="secreto-de-prueba",
+        )
+        respuesta = self.client.post(reverse("github_login"))
+        self.assertEqual(respuesta.status_code, 302)
+        destino = respuesta["Location"]
+        self.assertTrue(destino.startswith("https://github.com/login/oauth/authorize"))
+        self.assertIn("client_id=id-de-prueba", destino)
+        self.assertIn("github%2Flogin%2Fcallback", destino)
+        self.assertNotIn("secreto-de-prueba", destino)
+
+    def test_cuentas_conectadas(self):
+        usuario = get_user_model().objects.create_user(
+            "ana", "ana@ejemplo.mx", "Clave-segura-2026"
+        )
+        self.client.force_login(usuario)
+        respuesta = self.client.get(reverse("inicio"))
+        self.assertContains(respuesta, reverse("socialaccount_connections"))
+        self.assertEqual(
+            self.client.get(reverse("socialaccount_connections")).status_code, 200
+        )
+
+
+class PruebasSalida(TestCase):
+    """Cerrar sesión pide confirmación y solo sale por POST."""
+
+    def setUp(self):
+        self.usuario = get_user_model().objects.create_user(
+            "beto", "beto@ejemplo.mx", "Clave-segura-2026"
+        )
+        self.client.force_login(self.usuario)
+
+    def test_pagina_de_confirmacion(self):
+        respuesta = self.client.get(reverse("account_logout"))
+        self.assertContains(respuesta, "Sí, cerrar sesión")
+        self.assertContains(respuesta, "Cancelar")
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_salir_por_post(self):
+        respuesta = self.client.post(reverse("account_logout"))
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
 
 class PruebasConfiguracionDeCorreo(TestCase):
     def test_variables_vacias_usan_los_valores_de_desarrollo(self):
@@ -182,10 +259,17 @@ class PruebasConfiguracionDeCorreo(TestCase):
 
         import config.settings as ajustes
 
-        with parchar.dict("os.environ", {"EMAIL_BACKEND": "", "DEFAULT_FROM_EMAIL": ""}):
+        with parchar.dict(
+            "os.environ", {"EMAIL_BACKEND": "", "DEFAULT_FROM_EMAIL": ""}
+        ):
             recargados = importlib.reload(ajustes)
-            self.assertEqual(recargados.EMAIL_BACKEND, "django.core.mail.backends.console.EmailBackend")
-            self.assertEqual(recargados.DEFAULT_FROM_EMAIL, "Volante <no-responder@localhost>")
+            self.assertEqual(
+                recargados.EMAIL_BACKEND,
+                "django.core.mail.backends.console.EmailBackend",
+            )
+            self.assertEqual(
+                recargados.DEFAULT_FROM_EMAIL, "Volante <no-responder@localhost>"
+            )
         importlib.reload(ajustes)
 
 
@@ -211,13 +295,19 @@ class PruebasNombreVisible(TestCase):
     def test_registro_sin_nombre_se_rechaza(self):
         respuesta = self.client.post(
             reverse("account_signup"),
-            {"email": "x@ejemplo.mx", "password1": "Clave-segura-2026", "password2": "Clave-segura-2026"},
+            {
+                "email": "x@ejemplo.mx",
+                "password1": "Clave-segura-2026",
+                "password2": "Clave-segura-2026",
+            },
         )
         self.assertEqual(respuesta.status_code, 200)
         self.assertFalse(get_user_model().objects.filter(email="x@ejemplo.mx").exists())
 
     def test_sin_nombre_se_ve_el_usuario_nunca_el_correo(self):
-        usuario = get_user_model().objects.create_user(username="luis.m", email="luis@ejemplo.mx")
+        usuario = get_user_model().objects.create_user(
+            username="luis.m", email="luis@ejemplo.mx"
+        )
         self.assertEqual(usuario.nombre_visible, "luis.m")
 
     def test_mi_perfil(self):
@@ -225,7 +315,8 @@ class PruebasNombreVisible(TestCase):
             username="ana", email="ana@ejemplo.mx", password="Clave-segura-2026"
         )
         self.assertRedirects(
-            self.client.get(reverse("perfil")), f"{reverse('account_login')}?next={reverse('perfil')}"
+            self.client.get(reverse("perfil")),
+            f"{reverse('account_login')}?next={reverse('perfil')}",
         )
         self.client.force_login(usuario)
         self.assertContains(self.client.get(reverse("perfil")), "Mi perfil")
@@ -233,7 +324,9 @@ class PruebasNombreVisible(TestCase):
         # Sin nombre, cada página le recuerda ponerlo (menos Mi perfil).
         self.assertContains(self.client.get(reverse("inicio")), "Agrega tu nombre")
         self.assertNotContains(self.client.get(reverse("perfil")), "Agrega tu nombre")
-        respuesta = self.client.post(reverse("perfil"), {"first_name": "Ana", "last_name": ""})
+        respuesta = self.client.post(
+            reverse("perfil"), {"first_name": "Ana", "last_name": ""}
+        )
         self.assertEqual(respuesta.status_code, 200)  # los dos son obligatorios
         self.client.post(reverse("perfil"), {"first_name": "Ana", "last_name": "López"})
         usuario.refresh_from_db()

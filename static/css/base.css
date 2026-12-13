@@ -132,3 +132,4 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 { color: var(--vl-azul-osc); font-weight: 70
 .progress { --bs-progress-bar-bg: var(--vl-azul-2); --bs-progress-bg: #e3e6ea; }
 .form-control, .form-select { border-color: #cfd4da; }
 .form-control:focus, .form-select:focus { border-color: #7f9cc9; box-shadow: 0 0 0 .2rem rgba(27, 57, 106, .15); }
+.barra .nav-link.active { color: #fff; font-weight: 700; }

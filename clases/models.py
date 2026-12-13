@@ -29,7 +29,9 @@ class Paquete(models.Model):
         MIXTO = "mixto", "Mixto"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="paquetes")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="paquetes"
+    )
     nombre = models.CharField(max_length=80)
     descripcion = models.TextField("descripción", blank=True)
     tipo = models.CharField(max_length=10, choices=Tipo.choices)
@@ -40,7 +42,9 @@ class Paquete(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(PRECIO_MINIMO, "El precio mínimo es de $10.00.")],
     )
-    activo = models.BooleanField(default=True, help_text="Solo los activos se pueden comprar.")
+    activo = models.BooleanField(
+        default=True, help_text="Solo los activos se pueden comprar."
+    )
     creado = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -67,18 +71,26 @@ class Paquete(models.Model):
                 ),
             ),
         ]
-        indexes = [models.Index(fields=["escuela", "activo"], name="paquete_escuela_activo_idx")]
+        indexes = [
+            models.Index(
+                fields=["escuela", "activo"], name="paquete_escuela_activo_idx"
+            )
+        ]
 
     def __str__(self):
         return f"{self.nombre} ({self.escuela})"
 
     def get_absolute_url(self):
-        return reverse("editar_paquete", kwargs={"slug": self.escuela.slug, "pk": self.pk})
+        return reverse(
+            "editar_paquete", kwargs={"slug": self.escuela.slug, "pk": self.pk}
+        )
 
 
 class Vehiculo(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="vehiculos")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="vehiculos"
+    )
     placas = models.CharField(max_length=10)
     marca = models.CharField(max_length=40)
     modelo = models.CharField(max_length=40)
@@ -86,8 +98,12 @@ class Vehiculo(models.Model):
     tipo = models.CharField(
         "transmisión", max_length=10, choices=TipoVehiculo.choices, db_index=True
     )
-    foto = models.ImageField(upload_to="vehiculos/fotos/", blank=True, validators=[validar_imagen])
-    miniatura = models.ImageField(upload_to="vehiculos/miniaturas/", blank=True, editable=False)
+    foto = models.ImageField(
+        upload_to="vehiculos/fotos/", blank=True, validators=[validar_imagen]
+    )
+    miniatura = models.ImageField(
+        upload_to="vehiculos/miniaturas/", blank=True, editable=False
+    )
     tarjeta_circulacion = models.FileField(
         "tarjeta de circulación (PDF)",
         upload_to="vehiculos/tarjetas/",
@@ -116,7 +132,9 @@ class Vehiculo(models.Model):
         return f"{self.marca} {self.modelo} · {self.placas}"
 
     def get_absolute_url(self):
-        return reverse("detalle_vehiculo", kwargs={"slug": self.escuela.slug, "pk": self.pk})
+        return reverse(
+            "detalle_vehiculo", kwargs={"slug": self.escuela.slug, "pk": self.pk}
+        )
 
     def save(self, *args, **kwargs):
         self.placas = self.placas.strip().upper()
@@ -139,11 +157,15 @@ class Compra(models.Model):
         CANCELADA = "cancelada", "Cancelada"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="compras")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="compras"
+    )
     alumno = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="compras"
     )
-    paquete = models.ForeignKey(Paquete, on_delete=models.PROTECT, related_name="compras")
+    paquete = models.ForeignKey(
+        Paquete, on_delete=models.PROTECT, related_name="compras"
+    )
     tipo_vehiculo = models.CharField(
         "transmisión", max_length=10, choices=TipoVehiculo.choices, blank=True
     )
@@ -153,11 +175,14 @@ class Compra(models.Model):
     estado = models.CharField(
         max_length=10, choices=Estado.choices, default=Estado.PENDIENTE, db_index=True
     )
+
     class Metodo(models.TextChoices):
         TARJETA = "tarjeta", "Tarjeta"
         OXXO = "oxxo", "OXXO"
 
-    metodo = models.CharField("método de pago", max_length=10, choices=Metodo.choices, blank=True)
+    metodo = models.CharField(
+        "método de pago", max_length=10, choices=Metodo.choices, blank=True
+    )
     sesion_stripe = models.CharField(max_length=255, blank=True, db_index=True)
     creada = models.DateTimeField(auto_now_add=True)
     pagada = models.DateTimeField(null=True, blank=True)
@@ -172,14 +197,18 @@ class Compra(models.Model):
             )
         ]
         indexes = [
-            models.Index(fields=["escuela", "alumno", "estado"], name="compra_alumno_estado_idx")
+            models.Index(
+                fields=["escuela", "alumno", "estado"], name="compra_alumno_estado_idx"
+            )
         ]
 
     def __str__(self):
         return f"{self.paquete.nombre} · {self.alumno}"
 
     def get_absolute_url(self):
-        return reverse("detalle_compra", kwargs={"slug": self.escuela.slug, "pk": self.pk})
+        return reverse(
+            "detalle_compra", kwargs={"slug": self.escuela.slug, "pk": self.pk}
+        )
 
 
 class Clase(models.Model):
@@ -193,15 +222,25 @@ class Clase(models.Model):
         CANCELADA_TARDE = "cancelada_tarde", "Cancelada tarde (cuenta como tomada)"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="clases")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="clases"
+    )
     alumno = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="clases_como_alumno"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="clases_como_alumno",
     )
     instructor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="clases_como_instructor"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="clases_como_instructor",
     )
-    vehiculo = models.ForeignKey(Vehiculo, on_delete=models.PROTECT, related_name="clases")
-    tipo_vehiculo = models.CharField("transmisión", max_length=10, choices=TipoVehiculo.choices)
+    vehiculo = models.ForeignKey(
+        Vehiculo, on_delete=models.PROTECT, related_name="clases"
+    )
+    tipo_vehiculo = models.CharField(
+        "transmisión", max_length=10, choices=TipoVehiculo.choices
+    )
     inicio = models.DateTimeField()
     estado = models.CharField(
         max_length=16, choices=Estado.choices, default=Estado.AGENDADA, db_index=True
@@ -241,7 +280,9 @@ class Clase(models.Model):
         return f"Clase de {self.alumno} el {self.inicio:%Y-%m-%d %H:%M}"
 
     def get_absolute_url(self):
-        return reverse("detalle_clase", kwargs={"slug": self.escuela.slug, "pk": self.pk})
+        return reverse(
+            "detalle_clase", kwargs={"slug": self.escuela.slug, "pk": self.pk}
+        )
 
     @property
     def fin(self):
@@ -253,7 +294,9 @@ class HistorialClase(models.Model):
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
     )
-    de_estado = models.CharField(max_length=16, choices=Clase.Estado.choices, blank=True)
+    de_estado = models.CharField(
+        max_length=16, choices=Clase.Estado.choices, blank=True
+    )
     a_estado = models.CharField(max_length=16, choices=Clase.Estado.choices)
     comentario = models.CharField(max_length=300, blank=True)
     fecha = models.DateTimeField(auto_now_add=True)
@@ -264,4 +307,6 @@ class HistorialClase(models.Model):
         ordering = ["fecha", "id"]
 
     def __str__(self):
-        return f"{self.get_de_estado_display() or 'Nueva'} → {self.get_a_estado_display()}"
+        return (
+            f"{self.get_de_estado_display() or 'Nueva'} → {self.get_a_estado_display()}"
+        )

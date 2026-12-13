@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -19,7 +20,15 @@ def tearDownModule():
     shutil.rmtree(MEDIA_PRUEBAS, ignore_errors=True)
 
 
-def crear_paquete(escuela, nombre="Básico", tipo=Paquete.Tipo.PRACTICO, teoricas=0, practicas=10, precio="2500.00", activo=True):
+def crear_paquete(
+    escuela,
+    nombre="Básico",
+    tipo=Paquete.Tipo.PRACTICO,
+    teoricas=0,
+    practicas=10,
+    precio="2500.00",
+    activo=True,
+):
     return Paquete.objects.create(
         escuela=escuela,
         nombre=nombre,
@@ -31,7 +40,9 @@ def crear_paquete(escuela, nombre="Básico", tipo=Paquete.Tipo.PRACTICO, teorica
     )
 
 
-def crear_vehiculo(escuela, placas="ABC-123", tipo=TipoVehiculo.ESTANDAR, mantenimiento=False):
+def crear_vehiculo(
+    escuela, placas="ABC-123", tipo=TipoVehiculo.ESTANDAR, mantenimiento=False
+):
     return Vehiculo.objects.create(
         escuela=escuela,
         placas=placas,
@@ -104,13 +115,16 @@ class PruebasPaquetes(EscuelaConRolesMixin, TestCase):
         }
         self.revisar_roles(reverse("nuevo_paquete", args=[self.escuela.slug]), esperado)
         self.revisar_roles(
-            reverse("editar_paquete", args=[self.escuela.slug, self.paquete.pk]), esperado
+            reverse("editar_paquete", args=[self.escuela.slug, self.paquete.pk]),
+            esperado,
         )
 
     def test_paquete_de_otra_escuela_404(self):
         ajeno = crear_paquete(self.otra)
         self.client.force_login(self.direccion)
-        respuesta = self.client.get(reverse("editar_paquete", args=[self.escuela.slug, ajeno.pk]))
+        respuesta = self.client.get(
+            reverse("editar_paquete", args=[self.escuela.slug, ajeno.pk])
+        )
         self.assertEqual(respuesta.status_code, 404)
 
     def test_direccion_crea_un_paquete_mixto(self):
@@ -158,21 +172,32 @@ class PruebasPaquetes(EscuelaConRolesMixin, TestCase):
     def test_precio_minimo_de_stripe(self):
         self.client.force_login(self.direccion)
         url = reverse("nuevo_paquete", args=[self.escuela.slug])
-        self.assertContains(self.client.post(url, self.datos(precio="9.99")), "El precio mínimo")
+        self.assertContains(
+            self.client.post(url, self.datos(precio="9.99")), "El precio mínimo"
+        )
         self.client.post(url, self.datos(precio="10.00"))
-        self.assertTrue(Paquete.objects.filter(nombre="Nuevo", precio=Decimal("10.00")).exists())
+        self.assertTrue(
+            Paquete.objects.filter(nombre="Nuevo", precio=Decimal("10.00")).exists()
+        )
 
     def test_nombre_repetido_en_la_misma_escuela(self):
         self.client.force_login(self.direccion)
         respuesta = self.client.post(
-            reverse("nuevo_paquete", args=[self.escuela.slug]), self.datos(nombre="Básico")
+            reverse("nuevo_paquete", args=[self.escuela.slug]),
+            self.datos(nombre="Básico"),
         )
         self.assertContains(respuesta, "Ya tienes un paquete con ese nombre")
         crear_paquete(self.otra, nombre="Básico")  # en otra escuela sí se puede
 
     def test_la_base_de_datos_rechaza_un_paquete_incongruente(self):
         with self.assertRaises(IntegrityError):
-            crear_paquete(self.escuela, nombre="Mal", tipo=Paquete.Tipo.TEORICO, teoricas=0, practicas=5)
+            crear_paquete(
+                self.escuela,
+                nombre="Mal",
+                tipo=Paquete.Tipo.TEORICO,
+                teoricas=0,
+                practicas=5,
+            )
 
     def test_lista_sin_n_mas_1(self):
         for numero in range(5):
@@ -221,8 +246,12 @@ class PruebasVehiculos(EscuelaConRolesMixin, TestCase):
         ajeno = crear_vehiculo(self.otra, placas="XYZ-999")
         self.client.force_login(self.direccion)
         for nombre in ["detalle_vehiculo", "editar_vehiculo"]:
-            self.assertEqual(self.client.get(self.url(nombre, ajeno.pk)).status_code, 404)
-        respuesta = self.client.post(self.url("mantenimiento_vehiculo", ajeno.pk), {"accion": "entrar"})
+            self.assertEqual(
+                self.client.get(self.url(nombre, ajeno.pk)).status_code, 404
+            )
+        respuesta = self.client.post(
+            self.url("mantenimiento_vehiculo", ajeno.pk), {"accion": "entrar"}
+        )
         self.assertEqual(respuesta.status_code, 404)
         ajeno.refresh_from_db()
         self.assertFalse(ajeno.en_mantenimiento)
@@ -255,6 +284,21 @@ class PruebasVehiculos(EscuelaConRolesMixin, TestCase):
         self.assertTrue(vehiculo.miniatura.name.endswith("-mini.jpg"))
         self.assertTrue(vehiculo.tarjeta_circulacion.name.endswith(".pdf"))
 
+    def test_miniatura_en_el_admin(self):
+        """La lista de vehículos del admin muestra la miniatura (tema 4.5)."""
+        self.client.force_login(self.direccion)
+        self.client.post(
+            self.url("nuevo_vehiculo"),
+            self.datos(foto=imagen_de_prueba("para-admin.png", 1600, 1200)),
+        )
+        vehiculo = Vehiculo.objects.get(placas="NUE-001")
+        administrador = get_user_model().objects.create_superuser(
+            "raiz", "raiz@ejemplo.mx", "Clave-segura-2026"
+        )
+        self.client.force_login(administrador)
+        respuesta = self.client.get(reverse("admin:clases_vehiculo_changelist"))
+        self.assertContains(respuesta, f'<img src="{vehiculo.miniatura.url}"')
+
     def test_tarjeta_que_no_es_pdf(self):
         self.client.force_login(self.direccion)
         respuesta = self.client.post(
@@ -270,18 +314,31 @@ class PruebasVehiculos(EscuelaConRolesMixin, TestCase):
 
     def test_placas_repetidas_aunque_cambien_mayusculas(self):
         self.client.force_login(self.direccion)
-        respuesta = self.client.post(self.url("nuevo_vehiculo"), self.datos(placas="abc-123"))
+        respuesta = self.client.post(
+            self.url("nuevo_vehiculo"), self.datos(placas="abc-123")
+        )
         self.assertContains(respuesta, "Ya hay un vehículo registrado con esas placas")
         with self.assertRaises(IntegrityError):
             Vehiculo.objects.bulk_create(
-                [Vehiculo(escuela=self.otra, placas="abc-123", marca="X", modelo="Y", anio=2020, tipo="estandar")]
+                [
+                    Vehiculo(
+                        escuela=self.otra,
+                        placas="abc-123",
+                        marca="X",
+                        modelo="Y",
+                        anio=2020,
+                        tipo="estandar",
+                    )
+                ]
             )
 
     def test_mantenimiento_por_rol(self):
         url = self.url("mantenimiento_vehiculo", self.vehiculo.pk)
         for usuario in [self.instructor, self.alumno]:
             self.client.force_login(usuario)
-            self.assertEqual(self.client.post(url, {"accion": "entrar"}).status_code, 403)
+            self.assertEqual(
+                self.client.post(url, {"accion": "entrar"}).status_code, 403
+            )
         self.vehiculo.refresh_from_db()
         self.assertFalse(self.vehiculo.en_mantenimiento)
 
@@ -298,7 +355,9 @@ class PruebasVehiculos(EscuelaConRolesMixin, TestCase):
 
     def test_mantenimiento_no_acepta_get(self):
         self.client.force_login(self.direccion)
-        respuesta = self.client.get(self.url("mantenimiento_vehiculo", self.vehiculo.pk))
+        respuesta = self.client.get(
+            self.url("mantenimiento_vehiculo", self.vehiculo.pk)
+        )
         self.assertEqual(respuesta.status_code, 405)
 
     def test_lista_sin_n_mas_1(self):

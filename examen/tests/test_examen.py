@@ -12,8 +12,21 @@ from django.utils import timezone
 from escuelas.fabricas import agregar_miembro, crear_escuela
 from escuelas.models import Rol
 
-from ..models import MINUTOS_POR_INTENTO, PREGUNTAS_POR_TEMA, TOLERANCIA, Intento, Opcion, Pregunta, Tema
-from ..reglas import ExamenNoDisponible, aprobo_examen, entregar_intento, iniciar_intento
+from ..models import (
+    MINUTOS_POR_INTENTO,
+    PREGUNTAS_POR_TEMA,
+    TOLERANCIA,
+    Intento,
+    Opcion,
+    Pregunta,
+    Tema,
+)
+from ..reglas import (
+    ExamenNoDisponible,
+    aprobo_examen,
+    entregar_intento,
+    iniciar_intento,
+)
 
 
 def respuestas_de(intento, correctas=None):
@@ -22,7 +35,9 @@ def respuestas_de(intento, correctas=None):
     respuestas = list(intento.respuestas.select_related("pregunta"))
     correctas = len(respuestas) if correctas is None else correctas
     for numero, respuesta in enumerate(respuestas):
-        opcion = Opcion.objects.filter(pregunta=respuesta.pregunta, correcta=numero < correctas).first()
+        opcion = Opcion.objects.filter(
+            pregunta=respuesta.pregunta, correcta=numero < correctas
+        ).first()
         datos[f"pregunta_{respuesta.pregunta_id}"] = str(opcion.pk)
     return datos
 
@@ -45,7 +60,10 @@ class BaseExamen(TestCase):
 
     def presentar(self, alumno, correctas=None, ahora=None):
         intento = iniciar_intento(alumno, self.escuela, ahora=ahora)
-        datos = {k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento, correctas).items()}
+        datos = {
+            k.removeprefix("pregunta_"): v
+            for k, v in respuestas_de(intento, correctas).items()
+        }
         return entregar_intento(intento.pk, datos, ahora=ahora)[0]
 
 
@@ -54,15 +72,25 @@ class PruebasPreguntasAlAzar(BaseExamen):
         intento = iniciar_intento(self.alumno, self.escuela)
         temas = Counter(intento.preguntas.values_list("tema__nombre", flat=True))
         self.assertEqual(len(temas), 4)
-        self.assertTrue(all(cuantas == PREGUNTAS_POR_TEMA for cuantas in temas.values()))
+        self.assertTrue(
+            all(cuantas == PREGUNTAS_POR_TEMA for cuantas in temas.values())
+        )
         self.assertEqual(intento.respuestas.count(), 4 * PREGUNTAS_POR_TEMA)
-        self.assertEqual(intento.limite - intento.inicio, timedelta(minutes=MINUTOS_POR_INTENTO))
+        self.assertEqual(
+            intento.limite - intento.inicio, timedelta(minutes=MINUTOS_POR_INTENTO)
+        )
 
     def test_no_siempre_salen_las_mismas(self):
         juegos = set()
         for alumno_numero in range(6):
             alumno = agregar_miembro(self.escuela, f"azar{alumno_numero}", Rol.ALUMNO)
-            juegos.add(frozenset(iniciar_intento(alumno, self.escuela).preguntas.values_list("pk", flat=True)))
+            juegos.add(
+                frozenset(
+                    iniciar_intento(alumno, self.escuela).preguntas.values_list(
+                        "pk", flat=True
+                    )
+                )
+            )
         self.assertGreater(len(juegos), 1)
 
     def test_no_usa_preguntas_inactivas_ni_de_otra_escuela(self):
@@ -74,7 +102,9 @@ class PruebasPreguntasAlAzar(BaseExamen):
 
     def test_tema_con_menos_preguntas_las_usa_todas(self):
         tema = Tema.objects.create(escuela=self.escuela, nombre="Mecánica")
-        pregunta = Pregunta.objects.create(escuela=self.escuela, tema=tema, texto="¿Qué mide el tacómetro?")
+        pregunta = Pregunta.objects.create(
+            escuela=self.escuela, tema=tema, texto="¿Qué mide el tacómetro?"
+        )
         Opcion.objects.create(pregunta=pregunta, texto="Revoluciones", correcta=True)
         Opcion.objects.create(pregunta=pregunta, texto="Velocidad")
         intento = iniciar_intento(self.alumno, self.escuela)
@@ -101,8 +131,15 @@ class PruebasCalificacion(BaseExamen):
 
     def test_opcion_de_otra_pregunta_no_cuenta(self):
         intento = iniciar_intento(self.alumno, self.escuela)
-        ajena = Opcion.objects.filter(correcta=True).exclude(pregunta__in=intento.preguntas.all()).first()
-        datos = {str(p): str(ajena.pk) for p in intento.preguntas.values_list("pk", flat=True)}
+        ajena = (
+            Opcion.objects.filter(correcta=True)
+            .exclude(pregunta__in=intento.preguntas.all())
+            .first()
+        )
+        datos = {
+            str(p): str(ajena.pk)
+            for p in intento.preguntas.values_list("pk", flat=True)
+        }
         intento, _ = entregar_intento(intento.pk, datos)
         self.assertEqual(intento.aciertos, 0)
         self.assertFalse(intento.respuestas.exclude(opcion=None).exists())
@@ -116,14 +153,20 @@ class PruebasCalificacion(BaseExamen):
 class PruebasTiempoLimite(BaseExamen):
     def test_entrega_justo_en_el_limite_cuenta(self):
         intento = iniciar_intento(self.alumno, self.escuela)
-        datos = {k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento).items()}
-        intento, a_tiempo = entregar_intento(intento.pk, datos, ahora=intento.limite + TOLERANCIA)
+        datos = {
+            k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento).items()
+        }
+        intento, a_tiempo = entregar_intento(
+            intento.pk, datos, ahora=intento.limite + TOLERANCIA
+        )
         self.assertTrue(a_tiempo)
         self.assertTrue(intento.aprobado)
 
     def test_entrega_un_segundo_tarde_no_cuenta(self):
         intento = iniciar_intento(self.alumno, self.escuela)
-        datos = {k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento).items()}
+        datos = {
+            k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento).items()
+        }
         tarde = intento.limite + TOLERANCIA + timedelta(seconds=1)
         intento, a_tiempo = entregar_intento(intento.pk, datos, ahora=tarde)
         self.assertFalse(a_tiempo)
@@ -133,7 +176,8 @@ class PruebasTiempoLimite(BaseExamen):
     def test_intento_abandonado_cuenta_como_usado(self):
         intento = iniciar_intento(self.alumno, self.escuela)
         Intento.objects.filter(pk=intento.pk).update(
-            inicio=timezone.now() - timedelta(hours=25), limite=timezone.now() - timedelta(hours=24)
+            inicio=timezone.now() - timedelta(hours=25),
+            limite=timezone.now() - timedelta(hours=24),
         )
         intento.refresh_from_db()
         self.assertFalse(intento.en_curso)
@@ -148,10 +192,18 @@ class PruebasTiempoLimite(BaseExamen):
 
     def test_doble_entrega_no_recalifica(self):
         intento = iniciar_intento(self.alumno, self.escuela)
-        datos = {k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento, 0).items()}
+        datos = {
+            k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento, 0).items()
+        }
         entregar_intento(intento.pk, datos)
         with self.assertRaisesMessage(ExamenNoDisponible, "ya se había entregado"):
-            entregar_intento(intento.pk, {k.removeprefix("pregunta_"): v for k, v in respuestas_de(intento).items()})
+            entregar_intento(
+                intento.pk,
+                {
+                    k.removeprefix("pregunta_"): v
+                    for k, v in respuestas_de(intento).items()
+                },
+            )
         intento.refresh_from_db()
         self.assertEqual(intento.calificacion, 0)
 
@@ -163,7 +215,9 @@ class PruebasIntentos(BaseExamen):
         casi = inicio + timedelta(hours=24) - timedelta(seconds=1)
         with self.assertRaisesMessage(ExamenNoDisponible, "Debes esperar 24 horas"):
             iniciar_intento(self.alumno, self.escuela, ahora=casi)
-        segundo = iniciar_intento(self.alumno, self.escuela, ahora=inicio + timedelta(hours=24))
+        segundo = iniciar_intento(
+            self.alumno, self.escuela, ahora=inicio + timedelta(hours=24)
+        )
         self.assertEqual(segundo.numero, 2)
 
     def test_maximo_tres_intentos(self):
@@ -199,38 +253,58 @@ class PruebasIntentos(BaseExamen):
 class PruebasVistasExamen(BaseExamen):
     def test_pagina_del_examen_por_rol(self):
         for usuario, codigo in [
-            (self.direccion, 200), (self.recepcion, 200), (self.instructor, 200),
-            (self.alumno, 200), (self.ajeno, 404),
+            (self.direccion, 200),
+            (self.recepcion, 200),
+            (self.instructor, 200),
+            (self.alumno, 200),
+            (self.ajeno, 404),
         ]:
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
-                self.assertEqual(self.client.get(self.url("examen")).status_code, codigo)
+                self.assertEqual(
+                    self.client.get(self.url("examen")).status_code, codigo
+                )
         self.client.logout()
         self.assertEqual(self.client.get(self.url("examen")).status_code, 302)
 
     def test_solo_alumnos_inician(self):
         for usuario in [self.direccion, self.recepcion, self.instructor]:
             self.client.force_login(usuario)
-            self.assertEqual(self.client.post(self.url("iniciar_intento")).status_code, 403)
+            self.assertEqual(
+                self.client.post(self.url("iniciar_intento")).status_code, 403
+            )
         self.assertFalse(Intento.objects.exists())
 
     def test_flujo_completo_del_alumno(self):
         self.client.force_login(self.alumno)
-        self.assertContains(self.client.get(self.url("examen")), "Empezar intento 1 de 3")
+        self.assertContains(
+            self.client.get(self.url("examen")), "Empezar intento 1 de 3"
+        )
         respuesta = self.client.post(self.url("iniciar_intento"))
         intento = Intento.objects.get()
         self.assertRedirects(respuesta, self.url("intento", intento.pk))
         pagina = self.client.get(self.url("intento", intento.pk))
         self.assertContains(pagina, "Entregar examen")
-        respuesta = self.client.post(self.url("intento", intento.pk), respuestas_de(intento), follow=True)
+        respuesta = self.client.post(
+            self.url("intento", intento.pk), respuestas_de(intento), follow=True
+        )
         self.assertContains(respuesta, "Aprobaste")
-        self.assertContains(self.client.get(self.url("examen")), "Ya aprobaste el examen teórico")
+        self.assertContains(
+            self.client.get(self.url("examen")), "Ya aprobaste el examen teórico"
+        )
 
     def test_intento_de_otro_alumno_404(self):
         intento = iniciar_intento(self.alumno, self.escuela)
         self.client.force_login(self.otro_alumno)
-        self.assertEqual(self.client.get(self.url("intento", intento.pk)).status_code, 404)
-        self.assertEqual(self.client.post(self.url("intento", intento.pk), respuestas_de(intento)).status_code, 404)
+        self.assertEqual(
+            self.client.get(self.url("intento", intento.pk)).status_code, 404
+        )
+        self.assertEqual(
+            self.client.post(
+                self.url("intento", intento.pk), respuestas_de(intento)
+            ).status_code,
+            404,
+        )
         intento.refresh_from_db()
         self.assertIsNone(intento.entregado)
 
@@ -248,8 +322,13 @@ class PruebasVistasExamen(BaseExamen):
         self.client.post(self.url("iniciar_intento"))
         intento = Intento.objects.get()
         datos = respuestas_de(intento)
-        with patch("django.utils.timezone.now", return_value=intento.limite + timedelta(minutes=5)):
-            respuesta = self.client.post(self.url("intento", intento.pk), datos, follow=True)
+        with patch(
+            "django.utils.timezone.now",
+            return_value=intento.limite + timedelta(minutes=5),
+        ):
+            respuesta = self.client.post(
+                self.url("intento", intento.pk), datos, follow=True
+            )
         self.assertContains(respuesta, "Se acabó el tiempo")
         intento.refresh_from_db()
         self.assertFalse(intento.aprobado)
@@ -268,13 +347,20 @@ class PruebasVistasExamen(BaseExamen):
 class PruebasBancoDePreguntas(BaseExamen):
     def test_banco_solo_direccion_e_instructores(self):
         for usuario, codigo in [
-            (self.direccion, 200), (self.instructor, 200), (self.recepcion, 403),
-            (self.alumno, 403), (self.ajeno, 404),
+            (self.direccion, 200),
+            (self.instructor, 200),
+            (self.recepcion, 403),
+            (self.alumno, 403),
+            (self.ajeno, 404),
         ]:
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
-                self.assertEqual(self.client.get(self.url("preguntas")).status_code, codigo)
-                self.assertEqual(self.client.get(self.url("nueva_pregunta")).status_code, codigo)
+                self.assertEqual(
+                    self.client.get(self.url("preguntas")).status_code, codigo
+                )
+                self.assertEqual(
+                    self.client.get(self.url("nueva_pregunta")).status_code, codigo
+                )
 
     def test_banco_sin_n_mas_1(self):
         self.client.force_login(self.instructor)
@@ -310,7 +396,9 @@ class PruebasBancoDePreguntas(BaseExamen):
     def test_exactamente_una_correcta(self):
         self.client.force_login(self.instructor)
         for correctas in [(), (0, 1)]:
-            respuesta = self.client.post(self.url("nueva_pregunta"), self.datos(correctas=correctas))
+            respuesta = self.client.post(
+                self.url("nueva_pregunta"), self.datos(correctas=correctas)
+            )
             self.assertContains(respuesta, "Marca exactamente una opción correcta")
         self.assertFalse(Pregunta.objects.filter(texto="¿Pregunta nueva?").exists())
 
@@ -340,16 +428,27 @@ class PruebasBancoDePreguntas(BaseExamen):
         call_command("cargar_banco_preguntas", self.otra.slug, stdout=StringIO())
         ajena = Pregunta.objects.filter(escuela=self.otra).first()
         self.client.force_login(self.direccion)
-        self.assertEqual(self.client.get(self.url("editar_pregunta", ajena.pk)).status_code, 404)
+        self.assertEqual(
+            self.client.get(self.url("editar_pregunta", ajena.pk)).status_code, 404
+        )
 
     def test_temas_sin_repetir(self):
         self.client.force_login(self.instructor)
         self.client.post(self.url("nuevo_tema"), {"nombre": "Mecánica"})
-        respuesta = self.client.post(self.url("nuevo_tema"), {"nombre": "mecánica"}, follow=True)
+        respuesta = self.client.post(
+            self.url("nuevo_tema"), {"nombre": "mecánica"}, follow=True
+        )
         self.assertContains(respuesta, "Ese tema ya existe")
-        self.assertEqual(Tema.objects.filter(escuela=self.escuela, nombre__iexact="mecánica").count(), 1)
+        self.assertEqual(
+            Tema.objects.filter(
+                escuela=self.escuela, nombre__iexact="mecánica"
+            ).count(),
+            1,
+        )
 
     def test_la_base_de_datos_impide_dos_correctas(self):
         pregunta = Pregunta.objects.filter(escuela=self.escuela).first()
         with self.assertRaises(IntegrityError):
-            Opcion.objects.create(pregunta=pregunta, texto="Otra correcta", correcta=True)
+            Opcion.objects.create(
+                pregunta=pregunta, texto="Otra correcta", correcta=True
+            )

@@ -20,7 +20,12 @@ from .models import (
     Opcion,
     Pregunta,
 )
-from .reglas import ExamenNoDisponible, entregar_intento, iniciar_intento, motivo_para_no_iniciar
+from .reglas import (
+    ExamenNoDisponible,
+    entregar_intento,
+    iniciar_intento,
+    motivo_para_no_iniciar,
+)
 
 AUTORES = [Rol.DIRECCION, Rol.INSTRUCTOR]
 
@@ -46,7 +51,9 @@ class VistaExamen(MiembroEscuelaMixin, TemplateView):
             contexto["en_curso"] = next((i for i in propios if i.en_curso), None)
             contexto["motivo"] = motivo_para_no_iniciar(propios)
         else:
-            contexto["resultados"] = intentos.select_related("alumno").order_by("-inicio")[:100]
+            contexto["resultados"] = intentos.select_related("alumno").order_by(
+                "-inicio"
+            )[:100]
         return contexto
 
 
@@ -96,11 +103,19 @@ class VistaIntento(MiembroEscuelaMixin, DetailView):
             messages.error(request, str(error))
             return redirect("intento", slug=self.escuela.slug, pk=intento.pk)
         if not a_tiempo:
-            messages.error(request, "Se acabó el tiempo: el intento se entregó tarde y no cuenta.")
+            messages.error(
+                request, "Se acabó el tiempo: el intento se entregó tarde y no cuenta."
+            )
         elif intento.aprobado:
-            messages.success(request, f"¡Aprobaste con {intento.calificacion}! Ya puedes agendar clases prácticas.")
+            messages.success(
+                request,
+                f"¡Aprobaste con {intento.calificacion}! Ya puedes agendar clases prácticas.",
+            )
         else:
-            messages.warning(request, f"Obtuviste {intento.calificacion}. Necesitas {CALIFICACION_MINIMA} para aprobar.")
+            messages.warning(
+                request,
+                f"Obtuviste {intento.calificacion}. Necesitas {CALIFICACION_MINIMA} para aprobar.",
+            )
         return redirect("intento", slug=self.escuela.slug, pk=intento.pk)
 
 
@@ -111,7 +126,9 @@ class VistaPreguntas(MiembroEscuelaMixin, ListView):
     context_object_name = "preguntas"
 
     def get_queryset(self):
-        return super().get_queryset().select_related("tema").prefetch_related("opciones")
+        return (
+            super().get_queryset().select_related("tema").prefetch_related("opciones")
+        )
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
@@ -129,7 +146,10 @@ class VistaNuevoTema(MiembroEscuelaMixin, View):
             form.save()
             messages.success(request, f"Tema {form.instance.nombre} agregado.")
         else:
-            messages.error(request, " ".join(form.errors.get("nombre", ["Revisa el nombre del tema."])))
+            messages.error(
+                request,
+                " ".join(form.errors.get("nombre", ["Revisa el nombre del tema."])),
+            )
         return redirect("preguntas", slug=self.escuela.slug)
 
 
@@ -159,11 +179,16 @@ class PreguntaConOpcionesMixin:
                 opciones.instance = self.object
                 # Primero las que dejan de ser correctas, para no chocar con la restricción.
                 opciones.save(commit=False)
-                for opcion in sorted(opciones.new_objects + [o for o, _ in opciones.changed_objects], key=lambda o: o.correcta):
+                for opcion in sorted(
+                    opciones.new_objects + [o for o, _ in opciones.changed_objects],
+                    key=lambda o: o.correcta,
+                ):
                     opcion.save()
             messages.success(request, "Pregunta guardada.")
             return redirect("preguntas", slug=self.escuela.slug)
-        return self.render_to_response(self.get_context_data(form=form, opciones=opciones))
+        return self.render_to_response(
+            self.get_context_data(form=form, opciones=opciones)
+        )
 
 
 # `roles` va en cada vista: si estuviera en el mixin de arriba, el `roles = None`

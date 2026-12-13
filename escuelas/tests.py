@@ -16,7 +16,13 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .archivos import validar_pdf
-from .fabricas import CLAVE, agregar_miembro, crear_escuela, crear_usuario, imagen_de_prueba
+from .fabricas import (
+    CLAVE,
+    agregar_miembro,
+    crear_escuela,
+    crear_usuario,
+    imagen_de_prueba,
+)
 from .models import Escuela, Invitacion, Membresia, Rol
 
 MEDIA_PRUEBAS = tempfile.mkdtemp()
@@ -34,7 +40,9 @@ class PruebasRegistroDeEscuelas(TestCase):
     def test_anonimo_va_a_iniciar_sesion(self):
         for nombre in ["mis_escuelas", "registrar_escuela"]:
             respuesta = self.client.get(reverse(nombre))
-            self.assertRedirects(respuesta, f"{reverse('account_login')}?next={reverse(nombre)}")
+            self.assertRedirects(
+                respuesta, f"{reverse('account_login')}?next={reverse(nombre)}"
+            )
 
     def test_registrar_queda_pendiente_y_el_dueno_es_direccion(self):
         self.client.force_login(self.usuario)
@@ -53,7 +61,9 @@ class PruebasRegistroDeEscuelas(TestCase):
         self.assertEqual(escuela.estado, Escuela.Estado.PENDIENTE)
         self.assertEqual(escuela.dueno, self.usuario)
         self.assertTrue(
-            Membresia.objects.filter(usuario=self.usuario, escuela=escuela, rol=Rol.DIRECCION).exists()
+            Membresia.objects.filter(
+                usuario=self.usuario, escuela=escuela, rol=Rol.DIRECCION
+            ).exists()
         )
         # La miniatura se genera con Pillow y no pasa de 320 px.
         self.assertTrue(escuela.miniatura.name.endswith("-mini.jpg"))
@@ -75,7 +85,9 @@ class PruebasRegistroDeEscuelas(TestCase):
                 "nombre": "Falsa",
                 "direccion": "X",
                 "telefono": "1",
-                "logo": SimpleUploadedFile("logo.png", b"no soy imagen", content_type="image/png"),
+                "logo": SimpleUploadedFile(
+                    "logo.png", b"no soy imagen", content_type="image/png"
+                ),
             },
         )
         self.assertEqual(respuesta.status_code, 200)
@@ -107,7 +119,9 @@ class PruebasAprobacion(TestCase):
 
     def test_sin_permiso_recibe_403(self):
         self.client.force_login(self.cualquiera)
-        self.assertEqual(self.client.get(reverse("escuelas_pendientes")).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse("escuelas_pendientes")).status_code, 403
+        )
         respuesta = self.client.post(
             reverse("decidir_escuela", args=[self.escuela.pk]), {"decision": "aprobar"}
         )
@@ -117,13 +131,19 @@ class PruebasAprobacion(TestCase):
 
     def test_menu_solo_muestra_por_aprobar_a_la_plataforma(self):
         self.client.force_login(self.cualquiera)
-        self.assertNotContains(self.client.get(reverse("inicio")), reverse("escuelas_pendientes"))
+        self.assertNotContains(
+            self.client.get(reverse("inicio")), reverse("escuelas_pendientes")
+        )
         self.client.force_login(self.revisor)
-        self.assertContains(self.client.get(reverse("inicio")), reverse("escuelas_pendientes"))
+        self.assertContains(
+            self.client.get(reverse("inicio")), reverse("escuelas_pendientes")
+        )
 
     def test_aprobar_avisa_al_dueno_en_texto_y_html(self):
         self.client.force_login(self.revisor)
-        self.assertContains(self.client.get(reverse("escuelas_pendientes")), "Autoescuela Norte")
+        self.assertContains(
+            self.client.get(reverse("escuelas_pendientes")), "Autoescuela Norte"
+        )
         respuesta = self.client.post(
             reverse("decidir_escuela", args=[self.escuela.pk]), {"decision": "aprobar"}
         )
@@ -187,12 +207,22 @@ class PruebasAislamientoYRoles(TestCase):
 
     def test_escuela_inexistente_404(self):
         self.client.force_login(self.ajeno)
-        self.assertEqual(self.client.get(reverse("panel_escuela", args=["no-existe"])).status_code, 404)
+        self.assertEqual(
+            self.client.get(reverse("panel_escuela", args=["no-existe"])).status_code,
+            404,
+        )
 
     def test_panel_para_cualquier_miembro(self):
-        for usuario in [self.direccion_centro, self.recepcion, self.instructor, self.alumno]:
+        for usuario in [
+            self.direccion_centro,
+            self.recepcion,
+            self.instructor,
+            self.alumno,
+        ]:
             self.client.force_login(usuario)
-            self.assertEqual(self.client.get(self.url("panel_escuela")).status_code, 200)
+            self.assertEqual(
+                self.client.get(self.url("panel_escuela")).status_code, 200
+            )
 
     def test_miembros_solo_direccion_y_recepcion(self):
         esperado = {
@@ -204,23 +234,39 @@ class PruebasAislamientoYRoles(TestCase):
         for usuario, codigo in esperado.items():
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
-                self.assertEqual(self.client.get(self.url("miembros")).status_code, codigo)
-                self.assertEqual(self.client.get(self.url("invitar")).status_code, codigo)
+                self.assertEqual(
+                    self.client.get(self.url("miembros")).status_code, codigo
+                )
+                self.assertEqual(
+                    self.client.get(self.url("invitar")).status_code, codigo
+                )
 
     def test_menu_de_la_escuela_segun_rol(self):
         self.client.force_login(self.alumno)
-        self.assertNotContains(self.client.get(self.url("panel_escuela")), self.url("miembros"))
+        self.assertNotContains(
+            self.client.get(self.url("panel_escuela")), self.url("miembros")
+        )
         self.client.force_login(self.recepcion)
-        self.assertContains(self.client.get(self.url("panel_escuela")), self.url("miembros"))
+        self.assertContains(
+            self.client.get(self.url("panel_escuela")), self.url("miembros")
+        )
 
     def test_roles_distintos_en_dos_escuelas(self):
         """El alumno del Centro es instructor en el Norte: en cada una ve lo suyo."""
-        Membresia.objects.create(usuario=self.alumno, escuela=self.norte, rol=Rol.INSTRUCTOR)
+        Membresia.objects.create(
+            usuario=self.alumno, escuela=self.norte, rol=Rol.INSTRUCTOR
+        )
         self.client.force_login(self.alumno)
         self.assertEqual(self.client.get(self.url("miembros")).status_code, 403)
-        self.assertEqual(self.client.get(self.url("miembros", self.norte)).status_code, 403)
-        Membresia.objects.filter(usuario=self.alumno, escuela=self.norte).update(rol=Rol.RECEPCION)
-        self.assertEqual(self.client.get(self.url("miembros", self.norte)).status_code, 200)
+        self.assertEqual(
+            self.client.get(self.url("miembros", self.norte)).status_code, 403
+        )
+        Membresia.objects.filter(usuario=self.alumno, escuela=self.norte).update(
+            rol=Rol.RECEPCION
+        )
+        self.assertEqual(
+            self.client.get(self.url("miembros", self.norte)).status_code, 200
+        )
         self.assertEqual(self.client.get(self.url("miembros")).status_code, 403)
         respuesta = self.client.get(reverse("mis_escuelas"))
         self.assertContains(respuesta, "Autoescuela Centro")
@@ -244,7 +290,9 @@ class PruebasAislamientoYRoles(TestCase):
 
     def test_una_membresia_por_escuela_en_la_base_de_datos(self):
         with self.assertRaises(IntegrityError):
-            Membresia.objects.create(usuario=self.alumno, escuela=self.centro, rol=Rol.INSTRUCTOR)
+            Membresia.objects.create(
+                usuario=self.alumno, escuela=self.centro, rol=Rol.INSTRUCTOR
+            )
 
 
 class PruebasInvitaciones(TestCase):
@@ -262,7 +310,9 @@ class PruebasInvitaciones(TestCase):
         )
 
     def enlace_del_correo(self):
-        return re.search(r"https?://[^/]+(/invitaciones/[0-9a-f-]+/)", mail.outbox[-1].body).group(1)
+        return re.search(
+            r"https?://[^/]+(/invitaciones/[0-9a-f-]+/)", mail.outbox[-1].body
+        ).group(1)
 
     def test_direccion_invita_y_el_invitado_acepta_desde_el_correo(self):
         respuesta = self.invitar(self.direccion)
@@ -275,7 +325,9 @@ class PruebasInvitaciones(TestCase):
         self.client.force_login(self.invitado)
         self.assertContains(self.client.get(enlace), "Aceptar invitación")
         respuesta = self.client.post(enlace)
-        self.assertRedirects(respuesta, reverse("panel_escuela", args=[self.escuela.slug]))
+        self.assertRedirects(
+            respuesta, reverse("panel_escuela", args=[self.escuela.slug])
+        )
         membresia = Membresia.objects.get(usuario=self.invitado, escuela=self.escuela)
         self.assertEqual(membresia.rol, Rol.INSTRUCTOR)
         self.assertIsNotNone(Invitacion.objects.get().aceptada)
@@ -308,7 +360,9 @@ class PruebasInvitaciones(TestCase):
 
     def test_invitacion_vigente_un_minuto_antes_de_vencer(self):
         self.invitar(self.direccion)
-        Invitacion.objects.update(creada=timezone.now() - timedelta(days=7) + timedelta(minutes=1))
+        Invitacion.objects.update(
+            creada=timezone.now() - timedelta(days=7) + timedelta(minutes=1)
+        )
         self.client.force_login(self.invitado)
         self.client.post(self.enlace_del_correo())
         self.assertTrue(Membresia.objects.filter(usuario=self.invitado).exists())
@@ -331,11 +385,17 @@ class PruebasInvitaciones(TestCase):
 
     def test_invitacion_pendiente_unica_en_la_base_de_datos(self):
         Invitacion.objects.create(
-            escuela=self.escuela, correo="x@ejemplo.mx", rol=Rol.ALUMNO, invitada_por=self.direccion
+            escuela=self.escuela,
+            correo="x@ejemplo.mx",
+            rol=Rol.ALUMNO,
+            invitada_por=self.direccion,
         )
         with self.assertRaises(IntegrityError):
             Invitacion.objects.create(
-                escuela=self.escuela, correo="X@ejemplo.mx", rol=Rol.ALUMNO, invitada_por=self.direccion
+                escuela=self.escuela,
+                correo="X@ejemplo.mx",
+                rol=Rol.ALUMNO,
+                invitada_por=self.direccion,
             )
 
     def test_doble_envio_no_duplica_la_membresia(self):
@@ -391,14 +451,22 @@ class PruebasCancelarInvitacion(TestCase):
 
     def setUp(self):
         self.de_alumno = Invitacion.objects.create(
-            escuela=self.escuela, correo="nuevo@ejemplo.mx", rol=Rol.ALUMNO, invitada_por=self.direccion
+            escuela=self.escuela,
+            correo="nuevo@ejemplo.mx",
+            rol=Rol.ALUMNO,
+            invitada_por=self.direccion,
         )
         self.de_instructor = Invitacion.objects.create(
-            escuela=self.escuela, correo="profe@ejemplo.mx", rol=Rol.INSTRUCTOR, invitada_por=self.direccion
+            escuela=self.escuela,
+            correo="profe@ejemplo.mx",
+            rol=Rol.INSTRUCTOR,
+            invitada_por=self.direccion,
         )
 
     def url(self, invitacion, escuela=None):
-        return reverse("cancelar_invitacion", args=[(escuela or self.escuela).slug, invitacion.pk])
+        return reverse(
+            "cancelar_invitacion", args=[(escuela or self.escuela).slug, invitacion.pk]
+        )
 
     def test_direccion_cancela_y_el_enlace_deja_de_servir(self):
         self.client.force_login(self.direccion)
@@ -408,7 +476,9 @@ class PruebasCancelarInvitacion(TestCase):
         self.assertFalse(Invitacion.objects.filter(pk=self.de_instructor.pk).exists())
         invitado = crear_usuario("profe")
         self.client.force_login(invitado)
-        self.assertEqual(self.client.get(self.de_instructor.get_absolute_url()).status_code, 404)
+        self.assertEqual(
+            self.client.get(self.de_instructor.get_absolute_url()).status_code, 404
+        )
 
     def test_confirmacion_antes_de_borrar(self):
         self.client.force_login(self.direccion)
@@ -419,7 +489,9 @@ class PruebasCancelarInvitacion(TestCase):
     def test_recepcion_solo_cancela_invitaciones_de_alumnos(self):
         self.client.force_login(self.recepcion)
         self.assertEqual(self.client.post(self.url(self.de_alumno)).status_code, 302)
-        self.assertEqual(self.client.post(self.url(self.de_instructor)).status_code, 404)
+        self.assertEqual(
+            self.client.post(self.url(self.de_instructor)).status_code, 404
+        )
         self.assertTrue(Invitacion.objects.filter(pk=self.de_instructor.pk).exists())
 
     def test_aceptada_o_de_otra_escuela_responde_404(self):
@@ -428,5 +500,7 @@ class PruebasCancelarInvitacion(TestCase):
         self.client.force_login(self.direccion)
         self.assertEqual(self.client.post(self.url(self.de_alumno)).status_code, 404)
         self.client.force_login(self.otra.dueno)
-        self.assertEqual(self.client.post(self.url(self.de_instructor, self.otra)).status_code, 404)
+        self.assertEqual(
+            self.client.post(self.url(self.de_instructor, self.otra)).status_code, 404
+        )
         self.assertEqual(Invitacion.objects.count(), 2)

@@ -1,5 +1,5 @@
 asgiref==3.12.1
-certifi==2026.7.22
+certifi==2026.10.18
 cffi==2.1.1
 charset-normalizer==3.5.2
 crispy-bootstrap5==2026.9
@@ -10,13 +10,13 @@ django-allauth==65.19.7
 django-cache-url==3.4.6
 django-crispy-forms==2.7
 django-debug-toolbar==8.0.0
-Django==5.2.18
+Django==5.2.20
 environs==15.2.0
 gunicorn==26.2.0
 idna==3.20
 marshmallow==4.3.1
-oauthlib==4.0.0
-pillow==12.3.0
+oauthlib==4.0.1
+pillow==13.0.0
 psycopg-binary==3.3.6
 psycopg==3.3.6
 pycparser==3.11

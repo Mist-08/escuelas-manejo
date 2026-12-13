@@ -25,16 +25,32 @@ class PruebasAvanceDeAlumnos(TestCase):
 
         aprobar_examen(cls.ana, cls.escuela)
         comprar(cls.ana, cls.escuela, practicas=10)
-        comprar(cls.ana, cls.escuela, practicas=5, estado=Compra.Estado.PENDIENTE)  # no cuenta
-        estados = [Clase.Estado.TOMADA, Clase.Estado.TOMADA, Clase.Estado.CANCELADA_TARDE, Clase.Estado.CANCELADA]
+        comprar(
+            cls.ana, cls.escuela, practicas=5, estado=Compra.Estado.PENDIENTE
+        )  # no cuenta
+        estados = [
+            Clase.Estado.TOMADA,
+            Clase.Estado.TOMADA,
+            Clase.Estado.CANCELADA_TARDE,
+            Clase.Estado.CANCELADA,
+        ]
         for dia, estado in enumerate(estados, start=1):
             Clase.objects.create(
-                escuela=cls.escuela, alumno=cls.ana, instructor=cls.instructor, vehiculo=vehiculo,
-                tipo_vehiculo=TipoVehiculo.ESTANDAR, inicio=a_las(-dia, 10), estado=estado,
+                escuela=cls.escuela,
+                alumno=cls.ana,
+                instructor=cls.instructor,
+                vehiculo=vehiculo,
+                tipo_vehiculo=TipoVehiculo.ESTANDAR,
+                inicio=a_las(-dia, 10),
+                estado=estado,
             )
         cls.proxima = Clase.objects.create(
-            escuela=cls.escuela, alumno=cls.ana, instructor=cls.instructor, vehiculo=vehiculo,
-            tipo_vehiculo=TipoVehiculo.ESTANDAR, inicio=a_las(2, 9),
+            escuela=cls.escuela,
+            alumno=cls.ana,
+            instructor=cls.instructor,
+            vehiculo=vehiculo,
+            tipo_vehiculo=TipoVehiculo.ESTANDAR,
+            inicio=a_las(2, 9),
         )
         # Lo de otra escuela no se mezcla.
         otra = crear_escuela("Autoescuela Norte")
@@ -63,13 +79,24 @@ class PruebasAvanceDeAlumnos(TestCase):
     def test_alumno_sin_nada(self):
         beto = self.avance(self.escuela.dueno)["beto"]
         self.assertFalse(beto.aprobado)
-        self.assertEqual((beto.compradas, beto.tomadas, beto.disponibles, beto.avance, beto.intentos), (0, 0, 0, 0, 0))
+        self.assertEqual(
+            (
+                beto.compradas,
+                beto.tomadas,
+                beto.disponibles,
+                beto.avance,
+                beto.intentos,
+            ),
+            (0, 0, 0, 0, 0),
+        )
         self.assertIsNone(beto.proxima)
 
     def test_busqueda_sin_acentos_y_filtro_de_examen(self):
         self.assertEqual(list(self.avance(self.recepcion, q="begona")), ["beto"])
         self.assertEqual(list(self.avance(self.recepcion, examen="aprobado")), ["ana"])
-        self.assertEqual(list(self.avance(self.recepcion, examen="pendiente")), ["beto"])
+        self.assertEqual(
+            list(self.avance(self.recepcion, examen="pendiente")), ["beto"]
+        )
 
     def test_el_instructor_no_ve_correos(self):
         self.client.force_login(self.instructor)

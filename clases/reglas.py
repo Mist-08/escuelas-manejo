@@ -36,7 +36,11 @@ CONSUMEN = [
     Clase.Estado.CANCELADA_TARDE,
 ]
 # Estados que cuentan para el máximo de 2 por día.
-CUENTAN_EN_EL_DIA = [Clase.Estado.AGENDADA, Clase.Estado.TOMADA, Clase.Estado.CANCELADA_TARDE]
+CUENTAN_EN_EL_DIA = [
+    Clase.Estado.AGENDADA,
+    Clase.Estado.TOMADA,
+    Clase.Estado.CANCELADA_TARDE,
+]
 
 
 class ReglaRota(Exception):
@@ -49,7 +53,9 @@ class ReglaRota(Exception):
 def saldo(alumno, escuela):
     """{transmisión: {"compradas", "consumidas", "disponibles"}} y las teóricas compradas."""
     compradas = dict(
-        Compra.objects.filter(escuela=escuela, alumno=alumno, estado=Compra.Estado.PAGADA)
+        Compra.objects.filter(
+            escuela=escuela, alumno=alumno, estado=Compra.Estado.PAGADA
+        )
         .exclude(tipo_vehiculo="")
         .values_list("tipo_vehiculo")
         .annotate(total=Sum("clases_practicas"))
@@ -86,7 +92,9 @@ def horas_del_dia(fecha):
 
 
 def instructores(escuela):
-    return Membresia.objects.filter(escuela=escuela, rol=Rol.INSTRUCTOR).select_related("usuario")
+    return Membresia.objects.filter(escuela=escuela, rol=Rol.INSTRUCTOR).select_related(
+        "usuario"
+    )
 
 
 def disponibilidad(escuela, fecha, tipo, ahora=None):
@@ -101,14 +109,16 @@ def disponibilidad(escuela, fecha, tipo, ahora=None):
         instructores_ocupados.setdefault(inicio, set()).add(instructor_id)
         vehiculos_ocupados.setdefault(inicio, set()).add(vehiculo_id)
     flota = set(
-        Vehiculo.objects.filter(escuela=escuela, tipo=tipo, en_mantenimiento=False).values_list(
-            "id", flat=True
-        )
+        Vehiculo.objects.filter(
+            escuela=escuela, tipo=tipo, en_mantenimiento=False
+        ).values_list("id", flat=True)
     )
     todos = [membresia.usuario for membresia in instructores(escuela)]
     resultado = []
     for hora in horas:
-        libres = [i for i in todos if i.id not in instructores_ocupados.get(hora, set())]
+        libres = [
+            i for i in todos if i.id not in instructores_ocupados.get(hora, set())
+        ]
         vehiculos = len(flota - vehiculos_ocupados.get(hora, set()))
         resultado.append(
             {
@@ -135,13 +145,17 @@ def revisar_hora(inicio, ahora):
 
 
 def revisar_alumno(alumno, escuela, tipo, inicio, excluir=None):
-    if not Membresia.objects.filter(escuela=escuela, usuario=alumno, rol=Rol.ALUMNO).exists():
+    if not Membresia.objects.filter(
+        escuela=escuela, usuario=alumno, rol=Rol.ALUMNO
+    ).exists():
         raise ReglaRota("Esa persona no es alumna de la escuela.")
     if not aprobo_examen(alumno, escuela):
         raise ReglaRota("Primero hay que aprobar el examen teórico.")
     clases = Clase.objects.filter(escuela=escuela, alumno=alumno).exclude(pk=excluir)
     if excluir is None and disponibles(alumno, escuela, tipo) <= 0:
-        raise ReglaRota(f"No te quedan clases prácticas en vehículo {TipoVehiculo(tipo).label.lower()}.")
+        raise ReglaRota(
+            f"No te quedan clases prácticas en vehículo {TipoVehiculo(tipo).label.lower()}."
+        )
     del_dia = clases.filter(
         inicio__date=timezone.localdate(inicio), estado__in=CUENTAN_EN_EL_DIA
     ).count()
@@ -152,7 +166,9 @@ def revisar_alumno(alumno, escuela, tipo, inicio, excluir=None):
 
 
 def elegir_instructor(escuela, inicio, instructor=None):
-    ocupados = Clase.objects.filter(escuela=escuela, inicio=inicio, estado=Clase.Estado.AGENDADA)
+    ocupados = Clase.objects.filter(
+        escuela=escuela, inicio=inicio, estado=Clase.Estado.AGENDADA
+    )
     libres = instructores(escuela).exclude(usuario__in=ocupados.values("instructor"))
     if instructor is not None:
         if not libres.filter(usuario=instructor).exists():
@@ -165,7 +181,9 @@ def elegir_instructor(escuela, inicio, instructor=None):
 
 
 def elegir_vehiculo(escuela, tipo, inicio):
-    ocupados = Clase.objects.filter(escuela=escuela, inicio=inicio, estado=Clase.Estado.AGENDADA)
+    ocupados = Clase.objects.filter(
+        escuela=escuela, inicio=inicio, estado=Clase.Estado.AGENDADA
+    )
     vehiculo = (
         Vehiculo.objects.select_for_update()
         .filter(escuela=escuela, tipo=tipo, en_mantenimiento=False)
@@ -174,13 +192,17 @@ def elegir_vehiculo(escuela, tipo, inicio):
         .first()
     )
     if vehiculo is None:
-        raise ReglaRota(f"No hay vehículos {TipoVehiculo(tipo).label.lower()}s libres a esa hora.")
+        raise ReglaRota(
+            f"No hay vehículos {TipoVehiculo(tipo).label.lower()}s libres a esa hora."
+        )
     return vehiculo
 
 
 def _bloquear_alumno(escuela, alumno):
     """Serializa las operaciones del mismo alumno: dos clics no ganan dos clases."""
-    Membresia.objects.select_for_update().filter(escuela=escuela, usuario=alumno).first()
+    Membresia.objects.select_for_update().filter(
+        escuela=escuela, usuario=alumno
+    ).first()
 
 
 # Acciones
@@ -204,7 +226,10 @@ def agendar(escuela, alumno, tipo, inicio, usuario, instructor=None, ahora=None)
                 inicio=inicio,
             )
             HistorialClase.objects.create(
-                clase=clase, usuario=usuario, a_estado=Clase.Estado.AGENDADA, comentario="Clase agendada."
+                clase=clase,
+                usuario=usuario,
+                a_estado=Clase.Estado.AGENDADA,
+                comentario="Clase agendada.",
             )
     except IntegrityError:
         # Otra persona tomó el mismo horario en el mismo instante.
@@ -215,14 +240,22 @@ def agendar(escuela, alumno, tipo, inicio, usuario, instructor=None, ahora=None)
 
 def _cambiar(clase, nuevo, usuario, comentario):
     HistorialClase.objects.create(
-        clase=clase, usuario=usuario, de_estado=clase.estado, a_estado=nuevo, comentario=comentario
+        clase=clase,
+        usuario=usuario,
+        de_estado=clase.estado,
+        a_estado=nuevo,
+        comentario=comentario,
     )
     clase.estado = nuevo
     clase.save(update_fields=["estado"])
 
 
 def _bloquear_clase(clase):
-    return Clase.objects.select_for_update().select_related("alumno", "instructor", "vehiculo").get(pk=clase.pk)
+    return (
+        Clase.objects.select_for_update()
+        .select_related("alumno", "instructor", "vehiculo")
+        .get(pk=clase.pk)
+    )
 
 
 def puede_cancelar(clase, membresia, usuario):
@@ -249,7 +282,9 @@ def cancelar(clase, usuario, membresia, comentario="", ahora=None):
             else:
                 nuevo = Clase.Estado.CANCELADA_TARDE
         else:
-            raise ReglaRota(f"Una clase {clase.get_estado_display().lower()} no se puede cancelar.")
+            raise ReglaRota(
+                f"Una clase {clase.get_estado_display().lower()} no se puede cancelar."
+            )
         _cambiar(clase, nuevo, usuario, comentario or "Cancelada.")
     avisar(clase, "clase_cancelada", [clase.alumno.email, clase.instructor.email])
     return clase
@@ -269,7 +304,9 @@ def marcar_tomada(clase, usuario, membresia, comentario="", ahora=None):
         if not puede_marcar_tomada(clase, membresia, usuario):
             raise PermissionError
         if clase.estado != Clase.Estado.AGENDADA:
-            raise ReglaRota(f"Una clase {clase.get_estado_display().lower()} no se puede marcar como tomada.")
+            raise ReglaRota(
+                f"Una clase {clase.get_estado_display().lower()} no se puede marcar como tomada."
+            )
         if clase.inicio > ahora:
             raise ReglaRota("La clase todavía no empieza.")
         _cambiar(clase, Clase.Estado.TOMADA, usuario, comentario or "Clase impartida.")
@@ -292,13 +329,24 @@ def reprogramar(clase, inicio, usuario, membresia, instructor=None, ahora=None):
                 raise PermissionError
             if clase.estado != Clase.Estado.POR_REPROGRAMAR:
                 raise ReglaRota("Solo se reprograman las clases por reprogramar.")
-            revisar_alumno(clase.alumno, clase.escuela, clase.tipo_vehiculo, inicio, excluir=clase.pk)
+            revisar_alumno(
+                clase.alumno,
+                clase.escuela,
+                clase.tipo_vehiculo,
+                inicio,
+                excluir=clase.pk,
+            )
             clase.instructor = elegir_instructor(clase.escuela, inicio, instructor)
             clase.vehiculo = elegir_vehiculo(clase.escuela, clase.tipo_vehiculo, inicio)
             clase.inicio = inicio
             clase.save(update_fields=["instructor", "vehiculo", "inicio"])
             local = timezone.localtime(inicio)
-            _cambiar(clase, Clase.Estado.AGENDADA, usuario, f"Reprogramada al {local:%d/%m/%Y %H:%M}.")
+            _cambiar(
+                clase,
+                Clase.Estado.AGENDADA,
+                usuario,
+                f"Reprogramada al {local:%d/%m/%Y %H:%M}.",
+            )
     except IntegrityError:
         raise ReglaRota("Ese horario se acaba de ocupar. Elige otro.")
     avisar(clase, "clase_agendada", [clase.alumno.email, clase.instructor.email])
@@ -318,7 +366,12 @@ def vehiculo_a_mantenimiento(vehiculo, usuario, ahora=None):
             .select_related("alumno", "instructor", "vehiculo", "escuela")
         )
         for clase in afectadas:
-            _cambiar(clase, Clase.Estado.POR_REPROGRAMAR, usuario, f"{vehiculo} entró a mantenimiento.")
+            _cambiar(
+                clase,
+                Clase.Estado.POR_REPROGRAMAR,
+                usuario,
+                f"{vehiculo} entró a mantenimiento.",
+            )
     for clase in afectadas:
         avisar(clase, "clase_por_reprogramar", [clase.alumno.email])
     return afectadas

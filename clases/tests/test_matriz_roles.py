@@ -20,7 +20,15 @@ from ..models import Clase, Compra, TipoVehiculo
 from .test_agenda import a_las, comprar
 from .test_paquetes_vehiculos import crear_paquete, crear_vehiculo
 
-QUIENES = ["direccion", "recepcion", "instructor", "alumno", "otro_alumno", "ajeno", "anonimo"]
+QUIENES = [
+    "direccion",
+    "recepcion",
+    "instructor",
+    "alumno",
+    "otro_alumno",
+    "ajeno",
+    "anonimo",
+]
 
 
 def esperado(permitidos, propio_de_alumno=False):
@@ -76,7 +84,10 @@ class PruebasMatrizDeRoles(TestCase):
         cls.pregunta = Pregunta.objects.filter(escuela=cls.escuela).first()
         cls.intento = iniciar_intento(alumno, cls.escuela)
         cls.invitacion = Invitacion.objects.create(
-            escuela=cls.escuela, correo="nuevo@ejemplo.mx", rol=Rol.ALUMNO, invitada_por=cls.escuela.dueno
+            escuela=cls.escuela,
+            correo="nuevo@ejemplo.mx",
+            rol=Rol.ALUMNO,
+            invitada_por=cls.escuela.dueno,
         )
 
     def url(self, nombre, *args):
@@ -97,7 +108,11 @@ class PruebasMatrizDeRoles(TestCase):
         paginas = [
             ("panel_escuela", [], esperado(TODOS)),
             ("miembros", [], esperado(["direccion", "recepcion"])),
-            ("cancelar_invitacion", [self.invitacion.pk], esperado(["direccion", "recepcion"])),
+            (
+                "cancelar_invitacion",
+                [self.invitacion.pk],
+                esperado(["direccion", "recepcion"]),
+            ),
             ("paquetes", [], esperado(TODOS)),
             ("nuevo_paquete", [], esperado(["direccion"])),
             ("editar_paquete", [self.paquete.pk], esperado(["direccion"])),
@@ -111,13 +126,21 @@ class PruebasMatrizDeRoles(TestCase):
             ("instructores", [], esperado(["direccion", "recepcion"])),
             ("alumnos", [], esperado(PERSONAL)),
             ("compras", [], esperado(["direccion", "recepcion", "alumno"])),
-            ("detalle_compra", [self.compra.pk], esperado(["direccion", "recepcion", "alumno"], propio_de_alumno=True)),
+            (
+                "detalle_compra",
+                [self.compra.pk],
+                esperado(["direccion", "recepcion", "alumno"], propio_de_alumno=True),
+            ),
             ("indicadores", [], esperado(["direccion"])),
             ("examen", [], esperado(TODOS)),
             ("intento", [self.intento.pk], esperado(["alumno"], propio_de_alumno=True)),
             ("preguntas", [], esperado(["direccion", "instructor"])),
             ("nueva_pregunta", [], esperado(["direccion", "instructor"])),
-            ("editar_pregunta", [self.pregunta.pk], esperado(["direccion", "instructor"])),
+            (
+                "editar_pregunta",
+                [self.pregunta.pk],
+                esperado(["direccion", "instructor"]),
+            ),
         ]
         for nombre, args, tabla in paginas:
             self.revisar("get", self.url(nombre, *args), tabla)
@@ -138,7 +161,19 @@ class PruebasMatrizDeRoles(TestCase):
         """Cancelar y marcar tomada: un alumno no toca clases ajenas ni marca tomadas."""
         cancelar = self.url("cancelar_clase", self.clase.pk)
         tomada = self.url("clase_tomada", self.clase.pk)
-        self.revisar("post", cancelar, {"otro_alumno": 404, "ajeno": 404, "anonimo": 302})
-        self.revisar("post", tomada, {"alumno": 403, "recepcion": 403, "otro_alumno": 404, "ajeno": 404, "anonimo": 302})
+        self.revisar(
+            "post", cancelar, {"otro_alumno": 404, "ajeno": 404, "anonimo": 302}
+        )
+        self.revisar(
+            "post",
+            tomada,
+            {
+                "alumno": 403,
+                "recepcion": 403,
+                "otro_alumno": 404,
+                "ajeno": 404,
+                "anonimo": 302,
+            },
+        )
         self.clase.refresh_from_db()
         self.assertEqual(self.clase.estado, Clase.Estado.AGENDADA)

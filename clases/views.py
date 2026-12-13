@@ -2,7 +2,17 @@ from datetime import date, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Exists, IntegerField, Min, OuterRef, Q, Subquery, Sum, Value
+from django.db.models import (
+    Count,
+    Exists,
+    IntegerField,
+    Min,
+    OuterRef,
+    Q,
+    Subquery,
+    Sum,
+    Value,
+)
 from django.db.models.functions import Coalesce
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -16,7 +26,12 @@ from examen.models import Intento
 from examen.reglas import aprobo_examen
 
 from . import reglas
-from .forms import FormularioAgendar, FormularioHorario, FormularioPaquete, FormularioVehiculo
+from .forms import (
+    FormularioAgendar,
+    FormularioHorario,
+    FormularioPaquete,
+    FormularioVehiculo,
+)
 from .models import Clase, Compra, Paquete, TipoVehiculo, Vehiculo
 
 PERSONAL = [Rol.DIRECCION, Rol.RECEPCION, Rol.INSTRUCTOR]
@@ -144,7 +159,9 @@ class ClasesVisiblesMixin:
     model = Clase
 
     def get_queryset(self):
-        clases = super().get_queryset().select_related("alumno", "instructor", "vehiculo")
+        clases = (
+            super().get_queryset().select_related("alumno", "instructor", "vehiculo")
+        )
         rol = self.membresia.rol
         if rol == Rol.ALUMNO:
             return clases.filter(alumno=self.request.user)
@@ -221,7 +238,11 @@ class VistaAgendar(MiembroEscuelaMixin, FormView):
             fecha = date.fromisoformat(str(inicial["fecha"]))
         except ValueError:
             fecha = timezone.localdate() + timedelta(days=1)
-        tipo = inicial["tipo"] if inicial["tipo"] in TipoVehiculo.values else TipoVehiculo.ESTANDAR
+        tipo = (
+            inicial["tipo"]
+            if inicial["tipo"] in TipoVehiculo.values
+            else TipoVehiculo.ESTANDAR
+        )
         contexto["fecha"] = fecha
         contexto["tipo"] = TipoVehiculo(tipo)
         contexto["disponibilidad"] = reglas.disponibilidad(self.escuela, fecha, tipo)
@@ -244,7 +265,9 @@ class VistaAgendar(MiembroEscuelaMixin, FormView):
         except reglas.ReglaRota as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
-        messages.success(self.request, "Clase agendada. Te enviamos la confirmación por correo.")
+        messages.success(
+            self.request, "Clase agendada. Te enviamos la confirmación por correo."
+        )
         return redirect(clase)
 
 
@@ -257,7 +280,9 @@ class VistaDetalleClase(MiembroEscuelaMixin, ClasesVisiblesMixin, DetailView):
         clase, usuario = self.object, self.request.user
         contexto["historial"] = clase.historial.select_related("usuario")
         abierta = clase.estado in (Clase.Estado.AGENDADA, Clase.Estado.POR_REPROGRAMAR)
-        contexto["puede_cancelar"] = abierta and reglas.puede_cancelar(clase, self.membresia, usuario)
+        contexto["puede_cancelar"] = abierta and reglas.puede_cancelar(
+            clase, self.membresia, usuario
+        )
         contexto["puede_reprogramar"] = (
             clase.estado == Clase.Estado.POR_REPROGRAMAR
             and reglas.puede_reprogramar(clase, self.membresia, usuario)
@@ -267,14 +292,17 @@ class VistaDetalleClase(MiembroEscuelaMixin, ClasesVisiblesMixin, DetailView):
             and clase.inicio <= timezone.now()
             and reglas.puede_marcar_tomada(clase, self.membresia, usuario)
         )
-        contexto["cancelacion_tardia"] = (
-            clase.estado == Clase.Estado.AGENDADA
-            and clase.inicio - timezone.now() < timedelta(hours=reglas.HORAS_PARA_CANCELAR)
+        contexto[
+            "cancelacion_tardia"
+        ] = clase.estado == Clase.Estado.AGENDADA and clase.inicio - timezone.now() < timedelta(
+            hours=reglas.HORAS_PARA_CANCELAR
         )
         return contexto
 
 
-class AccionClaseMixin(MiembroEscuelaMixin, ClasesVisiblesMixin, SingleObjectMixin, View):
+class AccionClaseMixin(
+    MiembroEscuelaMixin, ClasesVisiblesMixin, SingleObjectMixin, View
+):
     """POST sobre una clase visible: la regla decide; PermissionError se vuelve 403."""
 
     def accion(self, clase):
@@ -309,7 +337,9 @@ class VistaClaseTomada(AccionClaseMixin):
         return "Clase marcada como tomada."
 
 
-class VistaReprogramar(MiembroEscuelaMixin, ClasesVisiblesMixin, SingleObjectMixin, FormView):
+class VistaReprogramar(
+    MiembroEscuelaMixin, ClasesVisiblesMixin, SingleObjectMixin, FormView
+):
     form_class = FormularioHorario
     template_name = "clases/reprogramar.html"
     context_object_name = "clase"
@@ -356,7 +386,9 @@ class VistaInstructores(MiembroEscuelaMixin, ListView):
 
     def get_queryset(self):
         ahora = timezone.now()
-        inicio_mes = timezone.localtime(ahora).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        inicio_mes = timezone.localtime(ahora).replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
         de_la_escuela = Q(usuario__clases_como_instructor__escuela=self.escuela)
         return (
             super()
@@ -388,7 +420,10 @@ class VistaInstructores(MiembroEscuelaMixin, ListView):
 def _total(consulta, campo):
     """Subconsulta que suma o cuenta por alumno, sin una consulta por fila."""
     return Coalesce(
-        Subquery(consulta.values("alumno").annotate(total=campo).values("total")[:1], output_field=IntegerField()),
+        Subquery(
+            consulta.values("alumno").annotate(total=campo).values("total")[:1],
+            output_field=IntegerField(),
+        ),
         Value(0),
     )
 
@@ -414,7 +449,9 @@ class VistaAlumnos(MiembroEscuelaMixin, ListView):
             .select_related("usuario")
             .annotate(
                 compradas=_total(compras, Sum("clases_practicas")),
-                consumidas=_total(clases.filter(estado__in=reglas.CONSUMEN), Count("id")),
+                consumidas=_total(
+                    clases.filter(estado__in=reglas.CONSUMEN), Count("id")
+                ),
                 tomadas=_total(clases.filter(estado=Clase.Estado.TOMADA), Count("id")),
                 intentos=_total(Intento.objects.filter(**del_alumno), Count("id")),
                 aprobado=Exists(Intento.objects.filter(aprobado=True, **del_alumno)),
@@ -443,9 +480,13 @@ class VistaAlumnos(MiembroEscuelaMixin, ListView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         for membresia_alumno in contexto["alumnos"]:
-            membresia_alumno.disponibles = membresia_alumno.compradas - membresia_alumno.consumidas
+            membresia_alumno.disponibles = (
+                membresia_alumno.compradas - membresia_alumno.consumidas
+            )
             membresia_alumno.avance = (
-                round(100 * membresia_alumno.tomadas / membresia_alumno.compradas) if membresia_alumno.compradas else 0
+                round(100 * membresia_alumno.tomadas / membresia_alumno.compradas)
+                if membresia_alumno.compradas
+                else 0
             )
         contexto["q"] = self.request.GET.get("q", "")
         contexto["examen"] = self.request.GET.get("examen", "")

@@ -32,5 +32,7 @@ class FormularioInvitacion(forms.ModelForm):
         if self.escuela.invitaciones.filter(
             correo__iexact=correo, aceptada__isnull=True
         ).exists():
-            raise forms.ValidationError("Ya hay una invitación pendiente para ese correo.")
+            raise forms.ValidationError(
+                "Ya hay una invitación pendiente para ese correo."
+            )
         return correo

@@ -15,6 +15,10 @@ class Command(BaseCommand):
             for permiso in permisos:
                 app, codename = permiso.split(".")
                 grupo.permissions.add(
-                    Permission.objects.get(content_type__app_label=app, codename=codename)
+                    Permission.objects.get(
+                        content_type__app_label=app, codename=codename
+                    )
                 )
-            self.stdout.write(self.style.SUCCESS(f"Grupo {nombre}: {len(permisos)} permisos."))
+            self.stdout.write(
+                self.style.SUCCESS(f"Grupo {nombre}: {len(permisos)} permisos.")
+            )

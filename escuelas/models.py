@@ -34,7 +34,9 @@ class Escuela(models.Model):
     logo = models.ImageField(
         upload_to="escuelas/logos/", blank=True, validators=[validar_imagen]
     )
-    miniatura = models.ImageField(upload_to="escuelas/miniaturas/", blank=True, editable=False)
+    miniatura = models.ImageField(
+        upload_to="escuelas/miniaturas/", blank=True, editable=False
+    )
     dueno = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -87,7 +89,9 @@ class Membresia(models.Model):
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="membresias"
     )
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="membresias")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="membresias"
+    )
     rol = models.CharField(max_length=10, choices=Rol.choices)
     desde = models.DateTimeField(auto_now_add=True)
 
@@ -106,7 +110,9 @@ class Membresia(models.Model):
 
 class Invitacion(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="invitaciones")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="invitaciones"
+    )
     correo = models.EmailField()
     rol = models.CharField(max_length=10, choices=Rol.choices)
     invitada_por = models.ForeignKey(

@@ -29,7 +29,9 @@ class VistaDirectorio(ListView):
         activos = Paquete.objects.filter(activo=True)
         escuelas = Escuela.objects.filter(estado=Escuela.Estado.APROBADA).annotate(
             precio_desde=Subquery(
-                activos.filter(escuela=OuterRef("pk")).order_by("precio").values("precio")[:1]
+                activos.filter(escuela=OuterRef("pk"))
+                .order_by("precio")
+                .values("precio")[:1]
             ),
         )
         datos = self.request.GET
@@ -39,16 +41,26 @@ class VistaDirectorio(ListView):
                 Q(nombre__unaccent__icontains=texto)
                 | Q(direccion__unaccent__icontains=texto)
                 | Q(descripcion__unaccent__icontains=texto)
-                | Q(pk__in=activos.filter(nombre__unaccent__icontains=texto).values("escuela"))
+                | Q(
+                    pk__in=activos.filter(nombre__unaccent__icontains=texto).values(
+                        "escuela"
+                    )
+                )
             )
         if datos.get("transmision") in TipoVehiculo.values:
-            flota = Vehiculo.objects.filter(tipo=datos["transmision"], en_mantenimiento=False)
+            flota = Vehiculo.objects.filter(
+                tipo=datos["transmision"], en_mantenimiento=False
+            )
             escuelas = escuelas.filter(pk__in=flota.values("escuela"))
         if datos.get("tipo") in Paquete.Tipo.values:
-            escuelas = escuelas.filter(pk__in=activos.filter(tipo=datos["tipo"]).values("escuela"))
+            escuelas = escuelas.filter(
+                pk__in=activos.filter(tipo=datos["tipo"]).values("escuela")
+            )
         maximo = precio_maximo(datos.get("precio_max"))
         if maximo is not None:
-            escuelas = escuelas.filter(pk__in=activos.filter(precio__lte=maximo).values("escuela"))
+            escuelas = escuelas.filter(
+                pk__in=activos.filter(precio__lte=maximo).values("escuela")
+            )
         return escuelas.order_by("nombre")
 
     def get_context_data(self, **kwargs):
@@ -57,7 +69,10 @@ class VistaDirectorio(ListView):
             version=version_directorio(),
             transmisiones=TipoVehiculo.choices,
             tipos=Paquete.Tipo.choices,
-            filtrando=any(self.request.GET.get(k) for k in ["q", "transmision", "tipo", "precio_max"]),
+            filtrando=any(
+                self.request.GET.get(k)
+                for k in ["q", "transmision", "tipo", "precio_max"]
+            ),
         )
         return contexto
 
@@ -67,7 +82,9 @@ class VistaEscuelaPublica(DetailView):
     context_object_name = "escuela"
 
     def get_object(self, queryset=None):
-        return get_object_or_404(Escuela, slug=self.kwargs["slug"], estado=Escuela.Estado.APROBADA)
+        return get_object_or_404(
+            Escuela, slug=self.kwargs["slug"], estado=Escuela.Estado.APROBADA
+        )
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
@@ -78,7 +95,9 @@ class VistaEscuelaPublica(DetailView):
             .values_list("tipo")
             .annotate(total=Count("id"))
         )
-        contexto["instructores"] = Membresia.objects.filter(escuela=escuela, rol=Rol.INSTRUCTOR).count()
+        contexto["instructores"] = Membresia.objects.filter(
+            escuela=escuela, rol=Rol.INSTRUCTOR
+        ).count()
         contexto["es_miembro"] = (
             self.request.user.is_authenticated
             and escuela.membresias.filter(usuario=self.request.user).exists()

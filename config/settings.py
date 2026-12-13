@@ -35,7 +35,9 @@ SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
 # Con HSTS activo (producción) también cubre los subdominios del sitio y permite la lista de precarga,
 # así check --deploy queda limpio. El sitio no tiene subdominios que usen HTTP.
-SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=SECURE_HSTS_SECONDS > 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS", default=SECURE_HSTS_SECONDS > 0
+)
 SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD", default=SECURE_HSTS_SECONDS > 0)
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=False)
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=False)
@@ -57,7 +59,9 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
+    "allauth.socialaccount.providers.discord",
     "allauth.socialaccount.providers.github",
+    "allauth.socialaccount.providers.gitlab",
     "allauth.socialaccount.providers.google",
     # Apps locales
     "cuentas",
@@ -157,11 +161,15 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
 }
 
 if TESTING:
-    STORAGES["staticfiles"]["BACKEND"] = "django.contrib.staticfiles.storage.StaticFilesStorage"
+    STORAGES["staticfiles"][
+        "BACKEND"
+    ] = "django.contrib.staticfiles.storage.StaticFilesStorage"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -199,7 +207,9 @@ def llaves_sociales(prefijo):
 
 
 SOCIALACCOUNT_PROVIDERS = {
+    "discord": {"APPS": llaves_sociales("DISCORD")},
     "github": {"APPS": llaves_sociales("GITHUB")},
+    "gitlab": {"APPS": llaves_sociales("GITLAB")},
     "google": {
         "APPS": llaves_sociales("GOOGLE"),
         "AUTH_PARAMS": {"prompt": "select_account"},
@@ -210,7 +220,8 @@ SOCIALACCOUNT_PROVIDERS = {
 # `or`: en .env.ejemplo estas variables vienen vacías, y vacías también deben usar el valor
 # de desarrollo (con default= solo se usaría si la variable no existiera).
 EMAIL_BACKEND = (
-    env.str("EMAIL_BACKEND", default="") or "django.core.mail.backends.console.EmailBackend"
+    env.str("EMAIL_BACKEND", default="")
+    or "django.core.mail.backends.console.EmailBackend"
 )
 EMAIL_HOST = env.str("EMAIL_HOST", default="")
 EMAIL_PORT = env.int("EMAIL_PORT", default=465)

@@ -8,7 +8,14 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    FormView,
+    ListView,
+    TemplateView,
+)
 
 from .correos import enviar_aviso
 from .forms import FormularioEscuela, FormularioInvitacion
@@ -23,7 +30,9 @@ class VistaMisEscuelas(LoginRequiredMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         usuario = self.request.user
         contexto["membresias"] = (
-            Membresia.objects.filter(usuario=usuario, escuela__estado=Escuela.Estado.APROBADA)
+            Membresia.objects.filter(
+                usuario=usuario, escuela__estado=Escuela.Estado.APROBADA
+            )
             .select_related("escuela")
             .order_by("escuela__nombre")
         )
@@ -58,7 +67,9 @@ class VistaEscuelasPendientes(LoginRequiredMixin, PermissionRequiredMixin, ListV
     context_object_name = "escuelas"
 
     def get_queryset(self):
-        return Escuela.objects.filter(estado=Escuela.Estado.PENDIENTE).select_related("dueno")
+        return Escuela.objects.filter(estado=Escuela.Estado.PENDIENTE).select_related(
+            "dueno"
+        )
 
 
 class VistaDecidirEscuela(LoginRequiredMixin, PermissionRequiredMixin, View):
@@ -117,7 +128,9 @@ class VistaPanelEscuela(MiembroEscuelaMixin, TemplateView):
         elif rol == Rol.INSTRUCTOR:
             proximas = proximas.filter(instructor=usuario)
         else:
-            contexto["por_reprogramar"] = proximas.filter(estado=Clase.Estado.POR_REPROGRAMAR).count()
+            contexto["por_reprogramar"] = proximas.filter(
+                estado=Clase.Estado.POR_REPROGRAMAR
+            ).count()
         contexto["proximas"] = proximas.order_by("inicio")[:5]
         return contexto
 
@@ -129,14 +142,21 @@ class VistaMiembros(MiembroEscuelaMixin, ListView):
     context_object_name = "membresias"
 
     def get_queryset(self):
-        return super().get_queryset().select_related("usuario").order_by("rol", "usuario__email")
+        return (
+            super()
+            .get_queryset()
+            .select_related("usuario")
+            .order_by("rol", "usuario__email")
+        )
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         contexto["invitaciones"] = self.escuela.invitaciones.filter(
             aceptada__isnull=True
         ).select_related("invitada_por")
-        contexto["form"] = FormularioInvitacion(escuela=self.escuela, membresia=self.membresia)
+        contexto["form"] = FormularioInvitacion(
+            escuela=self.escuela, membresia=self.membresia
+        )
         return contexto
 
 
@@ -238,4 +258,6 @@ class VistaAceptarInvitacion(LoginRequiredMixin, DetailView):
             request,
             f"Ya eres parte de {invitacion.escuela} como {invitacion.get_rol_display().lower()}.",
         )
-        return redirect(reverse("panel_escuela", kwargs={"slug": invitacion.escuela.slug}))
+        return redirect(
+            reverse("panel_escuela", kwargs={"slug": invitacion.escuela.slug})
+        )

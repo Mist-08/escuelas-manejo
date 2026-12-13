@@ -1,1 +1,4 @@
-<a class="btn btn-outline-secondary" href="{{ attrs.href }}">Continuar con {{ attrs.name }}</a>
+{# Botón de cada red social con su ícono de Bootstrap Icons (github, gitlab, discord, google). #}
+<a class="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2" href="{{ attrs.href }}">
+  <i class="bi bi-{{ attrs.provider_id }}" aria-hidden="true"></i>Continuar con {{ attrs.name }}
+</a>

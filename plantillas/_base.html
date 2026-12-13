@@ -32,7 +32,7 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
+        <ul class="navbar-nav me-auto" id="menu-principal">
           <li class="nav-item"><a class="nav-link" href="{% url 'directorio' %}"><i class="bi bi-search me-1"></i>Escuelas</a></li>
           {% if user.is_authenticated %}
             <li class="nav-item"><a class="nav-link" href="{% url 'mis_escuelas' %}"><i class="bi bi-building me-1"></i>Mis escuelas</a></li>
@@ -53,6 +53,9 @@
                 <li><a class="dropdown-item" href="{% url 'perfil' %}"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
                 <li>
                   <a class="dropdown-item" href="{% url 'account_change_password' %}"><i class="bi bi-key me-2"></i>Cambiar contraseña</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'socialaccount_connections' %}"><i class="bi bi-link-45deg me-2"></i>Cuentas conectadas</a>
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li>

@@ -25,7 +25,9 @@ class Tema(models.Model):
     class Meta:
         ordering = ["nombre"]
         constraints = [
-            models.UniqueConstraint(fields=["escuela", "nombre"], name="tema_unico_por_escuela")
+            models.UniqueConstraint(
+                fields=["escuela", "nombre"], name="tema_unico_por_escuela"
+            )
         ]
 
     def __str__(self):
@@ -34,7 +36,9 @@ class Tema(models.Model):
 
 class Pregunta(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="preguntas")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="preguntas"
+    )
     tema = models.ForeignKey(Tema, on_delete=models.PROTECT, related_name="preguntas")
     texto = models.TextField()
     activa = models.BooleanField(default=True, db_index=True)
@@ -48,7 +52,9 @@ class Pregunta(models.Model):
 
 
 class Opcion(models.Model):
-    pregunta = models.ForeignKey(Pregunta, on_delete=models.CASCADE, related_name="opciones")
+    pregunta = models.ForeignKey(
+        Pregunta, on_delete=models.CASCADE, related_name="opciones"
+    )
     texto = models.CharField(max_length=200)
     correcta = models.BooleanField(default=False)
 
@@ -70,18 +76,24 @@ class Opcion(models.Model):
 
 class Intento(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    escuela = models.ForeignKey(Escuela, on_delete=models.CASCADE, related_name="intentos")
+    escuela = models.ForeignKey(
+        Escuela, on_delete=models.CASCADE, related_name="intentos"
+    )
     alumno = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="intentos"
     )
     numero = models.PositiveSmallIntegerField("número")
-    preguntas = models.ManyToManyField(Pregunta, through="Respuesta", related_name="intentos")
+    preguntas = models.ManyToManyField(
+        Pregunta, through="Respuesta", related_name="intentos"
+    )
     inicio = models.DateTimeField(default=timezone.now)
     limite = models.DateTimeField("límite")
     entregado = models.DateTimeField(null=True, blank=True)
     aciertos = models.PositiveSmallIntegerField(default=0)
     total = models.PositiveSmallIntegerField(default=0)
-    calificacion = models.DecimalField("calificación", max_digits=5, decimal_places=2, default=0)
+    calificacion = models.DecimalField(
+        "calificación", max_digits=5, decimal_places=2, default=0
+    )
     aprobado = models.BooleanField(default=False)
 
     class Meta:
@@ -102,7 +114,9 @@ class Intento(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=["escuela", "alumno", "inicio"], name="intento_alumno_idx")
+            models.Index(
+                fields=["escuela", "alumno", "inicio"], name="intento_alumno_idx"
+            )
         ]
 
     def __str__(self):
@@ -128,7 +142,9 @@ class Intento(models.Model):
 
 
 class Respuesta(models.Model):
-    intento = models.ForeignKey(Intento, on_delete=models.CASCADE, related_name="respuestas")
+    intento = models.ForeignKey(
+        Intento, on_delete=models.CASCADE, related_name="respuestas"
+    )
     pregunta = models.ForeignKey(Pregunta, on_delete=models.PROTECT, related_name="+")
     orden = models.PositiveSmallIntegerField()
     opcion = models.ForeignKey(Opcion, on_delete=models.PROTECT, null=True, blank=True)
@@ -136,7 +152,9 @@ class Respuesta(models.Model):
     class Meta:
         ordering = ["orden"]
         constraints = [
-            models.UniqueConstraint(fields=["intento", "pregunta"], name="pregunta_una_vez_por_intento")
+            models.UniqueConstraint(
+                fields=["intento", "pregunta"], name="pregunta_una_vez_por_intento"
+            )
         ]
 
     @property

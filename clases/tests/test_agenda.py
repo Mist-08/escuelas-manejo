@@ -26,11 +26,15 @@ def a_las(dias, hora):
 
 
 def aprobar_examen(alumno, escuela):
-    Intento.objects.create(escuela=escuela, alumno=alumno, numero=1, aprobado=True, calificacion=100)
+    Intento.objects.create(
+        escuela=escuela, alumno=alumno, numero=1, aprobado=True, calificacion=100
+    )
 
 
 def comprar(alumno, escuela, tipo=ESTANDAR, practicas=10, estado=Compra.Estado.PAGADA):
-    paquete = crear_paquete(escuela, nombre=f"Paquete {Compra.objects.count()}", practicas=practicas)
+    paquete = crear_paquete(
+        escuela, nombre=f"Paquete {Compra.objects.count()}", practicas=practicas
+    )
     return Compra.objects.create(
         escuela=escuela,
         alumno=alumno,
@@ -60,10 +64,18 @@ class BaseAgenda(TestCase):
         cls.otra = crear_escuela("Autoescuela Norte")
         cls.ajeno = agregar_miembro(cls.otra, "ajeno", Rol.ALUMNO)
 
-    def agendar(self, alumno=None, inicio=None, tipo=ESTANDAR, instructor=None, ahora=None):
+    def agendar(
+        self, alumno=None, inicio=None, tipo=ESTANDAR, instructor=None, ahora=None
+    ):
         alumno = alumno or self.alumno
         return reglas.agendar(
-            self.escuela, alumno, tipo, inicio or a_las(3, 10), alumno, instructor=instructor, ahora=ahora
+            self.escuela,
+            alumno,
+            tipo,
+            inicio or a_las(3, 10),
+            alumno,
+            instructor=instructor,
+            ahora=ahora,
         )
 
     def url(self, nombre, *args):
@@ -77,11 +89,16 @@ class PruebasReglaInstructorYVehiculo(BaseAgenda):
         self.assertIn(clase.instructor, [self.instructor, self.instructor2])
         self.assertEqual(clase.estado, Clase.Estado.AGENDADA)
         cambio = clase.historial.get()
-        self.assertEqual((cambio.de_estado, cambio.a_estado, cambio.usuario), ("", "agendada", self.alumno))
+        self.assertEqual(
+            (cambio.de_estado, cambio.a_estado, cambio.usuario),
+            ("", "agendada", self.alumno),
+        )
 
     def test_vehiculo_ocupado_a_la_misma_hora(self):
         self.agendar()
-        with self.assertRaisesMessage(reglas.ReglaRota, "No hay vehículos estándars libres"):
+        with self.assertRaisesMessage(
+            reglas.ReglaRota, "No hay vehículos estándars libres"
+        ):
             self.agendar(alumno=self.alumno2)
 
     def test_horas_que_se_tocan_no_chocan(self):
@@ -110,7 +127,9 @@ class PruebasReglaInstructorYVehiculo(BaseAgenda):
             self.agendar(alumno=tercero)
 
     def test_el_vehiculo_es_del_tipo_comprado(self):
-        with self.assertRaisesMessage(reglas.ReglaRota, "No te quedan clases prácticas en vehículo automático"):
+        with self.assertRaisesMessage(
+            reglas.ReglaRota, "No te quedan clases prácticas en vehículo automático"
+        ):
             self.agendar(tipo=AUTOMATICO)
         comprar(self.alumno, self.escuela, tipo=AUTOMATICO, practicas=2)
         self.assertEqual(self.agendar(tipo=AUTOMATICO).vehiculo, self.automatico)
@@ -124,8 +143,12 @@ class PruebasReglaInstructorYVehiculo(BaseAgenda):
         self.agendar(instructor=self.instructor)
         with self.assertRaises(IntegrityError):
             Clase.objects.create(
-                escuela=self.escuela, alumno=self.alumno2, instructor=self.instructor2,
-                vehiculo=self.estandar, tipo_vehiculo=ESTANDAR, inicio=a_las(3, 10),
+                escuela=self.escuela,
+                alumno=self.alumno2,
+                instructor=self.instructor2,
+                vehiculo=self.estandar,
+                tipo_vehiculo=ESTANDAR,
+                inicio=a_las(3, 10),
             )
 
     def test_la_base_de_datos_impide_dos_clases_del_instructor(self):
@@ -133,8 +156,12 @@ class PruebasReglaInstructorYVehiculo(BaseAgenda):
         otro = crear_vehiculo(self.escuela, "EST-002", ESTANDAR)
         with self.assertRaises(IntegrityError):
             Clase.objects.create(
-                escuela=self.escuela, alumno=self.alumno2, instructor=self.instructor,
-                vehiculo=otro, tipo_vehiculo=ESTANDAR, inicio=a_las(3, 10),
+                escuela=self.escuela,
+                alumno=self.alumno2,
+                instructor=self.instructor,
+                vehiculo=otro,
+                tipo_vehiculo=ESTANDAR,
+                inicio=a_las(3, 10),
             )
 
     def test_horarios(self):
@@ -144,7 +171,9 @@ class PruebasReglaInstructorYVehiculo(BaseAgenda):
             (a_las(3, 20), "Solo hay clases de 7:00 a 20:00"),
             (a_las(-1, 10), "ya pasó"),
         ]:
-            with self.subTest(inicio=inicio), self.assertRaisesMessage(reglas.ReglaRota, mensaje):
+            with self.subTest(inicio=inicio), self.assertRaisesMessage(
+                reglas.ReglaRota, mensaje
+            ):
                 self.agendar(inicio=inicio)
         self.assertEqual(self.agendar(inicio=a_las(3, 7)).inicio, a_las(3, 7))
         self.assertEqual(self.agendar(inicio=a_las(4, 19)).inicio, a_las(4, 19))
@@ -156,7 +185,13 @@ class PruebasReglaExamenYSaldo(BaseAgenda):
         comprar(nuevo, self.escuela)
         with self.assertRaisesMessage(reglas.ReglaRota, "aprobar el examen teórico"):
             self.agendar(alumno=nuevo)
-        Intento.objects.create(escuela=self.escuela, alumno=nuevo, numero=1, aprobado=False, calificacion=60)
+        Intento.objects.create(
+            escuela=self.escuela,
+            alumno=nuevo,
+            numero=1,
+            aprobado=False,
+            calificacion=60,
+        )
         with self.assertRaisesMessage(reglas.ReglaRota, "aprobar el examen teórico"):
             self.agendar(alumno=nuevo)
 
@@ -185,15 +220,24 @@ class PruebasReglaExamenYSaldo(BaseAgenda):
         comprar(nuevo, self.escuela, practicas=2)
         self.agendar(alumno=nuevo, inicio=a_las(3, 10))
         self.agendar(alumno=nuevo, inicio=a_las(4, 10))
-        with self.assertRaisesMessage(reglas.ReglaRota, "No te quedan clases prácticas"):
+        with self.assertRaisesMessage(
+            reglas.ReglaRota, "No te quedan clases prácticas"
+        ):
             self.agendar(alumno=nuevo, inicio=a_las(5, 10))
 
     def test_cancelada_a_tiempo_regresa_al_saldo_y_la_tardia_no(self):
         ahora = timezone.now()
         a_tiempo = self.agendar(inicio=a_las(5, 10))
         tarde = self.agendar(inicio=a_las(6, 10))
-        reglas.cancelar(a_tiempo, self.alumno, self.alumno.membresias.get(), ahora=ahora)
-        reglas.cancelar(tarde, self.alumno, self.alumno.membresias.get(), ahora=tarde.inicio - timedelta(hours=2))
+        reglas.cancelar(
+            a_tiempo, self.alumno, self.alumno.membresias.get(), ahora=ahora
+        )
+        reglas.cancelar(
+            tarde,
+            self.alumno,
+            self.alumno.membresias.get(),
+            ahora=tarde.inicio - timedelta(hours=2),
+        )
         self.assertEqual(reglas.disponibles(self.alumno, self.escuela, ESTANDAR), 9)
 
 
@@ -204,7 +248,9 @@ class PruebasReglaDosPorDia(BaseAgenda):
     def test_maximo_dos_por_dia(self):
         self.agendar(inicio=a_las(3, 8))
         self.agendar(inicio=a_las(3, 12))
-        with self.assertRaisesMessage(reglas.ReglaRota, "Máximo 2 clases prácticas por día"):
+        with self.assertRaisesMessage(
+            reglas.ReglaRota, "Máximo 2 clases prácticas por día"
+        ):
             self.agendar(inicio=a_las(3, 16))
         self.assertEqual(self.agendar(inicio=a_las(4, 8)).inicio, a_las(4, 8))
 
@@ -213,7 +259,12 @@ class PruebasReglaDosPorDia(BaseAgenda):
         segunda = self.agendar(inicio=a_las(3, 12))
         reglas.cancelar(primera, self.alumno, self.alumno.membresias.get())
         self.agendar(inicio=a_las(3, 16))
-        reglas.cancelar(segunda, self.alumno, self.alumno.membresias.get(), ahora=segunda.inicio - timedelta(hours=1))
+        reglas.cancelar(
+            segunda,
+            self.alumno,
+            self.alumno.membresias.get(),
+            ahora=segunda.inicio - timedelta(hours=1),
+        )
         with self.assertRaisesMessage(reglas.ReglaRota, "Máximo 2"):
             self.agendar(inicio=a_las(3, 18))
 
@@ -226,7 +277,9 @@ class PruebasReglaDosPorDia(BaseAgenda):
 
     def test_no_dos_clases_a_la_misma_hora(self):
         self.agendar(inicio=a_las(3, 8))
-        with self.assertRaisesMessage(reglas.ReglaRota, "Ya tienes una clase a esa hora"):
+        with self.assertRaisesMessage(
+            reglas.ReglaRota, "Ya tienes una clase a esa hora"
+        ):
             self.agendar(inicio=a_las(3, 8))
 
 
@@ -236,7 +289,12 @@ class PruebasReglaCancelacion(BaseAgenda):
         self.membresia = self.alumno.membresias.get()
 
     def test_exactamente_24_horas_antes_no_es_tardia(self):
-        clase = reglas.cancelar(self.clase, self.alumno, self.membresia, ahora=self.clase.inicio - timedelta(hours=24))
+        clase = reglas.cancelar(
+            self.clase,
+            self.alumno,
+            self.membresia,
+            ahora=self.clase.inicio - timedelta(hours=24),
+        )
         self.assertEqual(clase.estado, Clase.Estado.CANCELADA)
 
     def test_un_segundo_despues_ya_es_tardia(self):
@@ -244,11 +302,15 @@ class PruebasReglaCancelacion(BaseAgenda):
         clase = reglas.cancelar(self.clase, self.alumno, self.membresia, ahora=ahora)
         self.assertEqual(clase.estado, Clase.Estado.CANCELADA_TARDE)
         cambio = clase.historial.last()
-        self.assertEqual((cambio.de_estado, cambio.a_estado), ("agendada", "cancelada_tarde"))
+        self.assertEqual(
+            (cambio.de_estado, cambio.a_estado), ("agendada", "cancelada_tarde")
+        )
 
     def test_no_se_cancela_una_clase_que_ya_empezo(self):
         with self.assertRaisesMessage(reglas.ReglaRota, "ya empezó"):
-            reglas.cancelar(self.clase, self.alumno, self.membresia, ahora=self.clase.inicio)
+            reglas.cancelar(
+                self.clase, self.alumno, self.membresia, ahora=self.clase.inicio
+            )
 
     def test_no_se_cancela_dos_veces(self):
         reglas.cancelar(self.clase, self.alumno, self.membresia)
@@ -262,11 +324,18 @@ class PruebasReglaCancelacion(BaseAgenda):
 
     def test_aviso_por_correo_en_texto_y_html(self):
         mail.outbox.clear()
-        reglas.cancelar(self.clase, self.alumno, self.membresia, ahora=self.clase.inicio - timedelta(hours=3))
+        reglas.cancelar(
+            self.clase,
+            self.alumno,
+            self.membresia,
+            ahora=self.clase.inicio - timedelta(hours=3),
+        )
         correo = mail.outbox[0]
         self.assertIn("Clase cancelada", correo.subject)
         self.assertIn("cuenta como clase tomada", correo.body)
-        self.assertEqual(set(correo.to), {self.alumno.email, self.clase.instructor.email})
+        self.assertEqual(
+            set(correo.to), {self.alumno.email, self.clase.instructor.email}
+        )
         self.assertIn("cuenta como clase tomada", correo.alternatives[0].content)
 
 
@@ -279,8 +348,12 @@ class PruebasReglaMantenimiento(BaseAgenda):
     def test_sus_clases_quedan_por_reprogramar_y_se_avisa(self):
         futura = self.agendar(inicio=a_las(3, 10))
         pasada = Clase.objects.create(
-            escuela=self.escuela, alumno=self.alumno2, instructor=self.instructor,
-            vehiculo=self.estandar, tipo_vehiculo=ESTANDAR, inicio=a_las(-1, 10),
+            escuela=self.escuela,
+            alumno=self.alumno2,
+            instructor=self.instructor,
+            vehiculo=self.estandar,
+            tipo_vehiculo=ESTANDAR,
+            inicio=a_las(-1, 10),
         )
         mail.outbox.clear()
         afectadas = reglas.vehiculo_a_mantenimiento(self.estandar, self.recepcion)
@@ -299,8 +372,13 @@ class PruebasReglaMantenimiento(BaseAgenda):
         clase = self.agendar(inicio=a_las(3, 10))
         reglas.vehiculo_a_mantenimiento(self.estandar, self.recepcion)
         nuevo = crear_vehiculo(self.escuela, "EST-009", ESTANDAR)
-        clase = reglas.reprogramar(clase, a_las(4, 9), self.alumno, self.alumno.membresias.get())
-        self.assertEqual((clase.estado, clase.vehiculo, clase.inicio), (Clase.Estado.AGENDADA, nuevo, a_las(4, 9)))
+        clase = reglas.reprogramar(
+            clase, a_las(4, 9), self.alumno, self.alumno.membresias.get()
+        )
+        self.assertEqual(
+            (clase.estado, clase.vehiculo, clase.inicio),
+            (Clase.Estado.AGENDADA, nuevo, a_las(4, 9)),
+        )
         # Reprogramar no gasta otra clase del saldo.
         self.assertEqual(reglas.disponibles(self.alumno, self.escuela, ESTANDAR), 9)
         self.assertEqual(
@@ -312,7 +390,9 @@ class PruebasReglaMantenimiento(BaseAgenda):
         clase = self.agendar(inicio=a_las(3, 10))
         reglas.vehiculo_a_mantenimiento(self.estandar, self.recepcion)
         with self.assertRaisesMessage(reglas.ReglaRota, "No hay vehículos"):
-            reglas.reprogramar(clase, a_las(4, 9), self.alumno, self.alumno.membresias.get())
+            reglas.reprogramar(
+                clase, a_las(4, 9), self.alumno, self.alumno.membresias.get()
+            )
         clase.refresh_from_db()
         self.assertEqual(clase.estado, Clase.Estado.POR_REPROGRAMAR)
 
@@ -326,7 +406,9 @@ class PruebasReglaMantenimiento(BaseAgenda):
     def test_solo_se_reprograma_lo_que_esta_por_reprogramar(self):
         clase = self.agendar(inicio=a_las(3, 10))
         with self.assertRaisesMessage(reglas.ReglaRota, "Solo se reprograman"):
-            reglas.reprogramar(clase, a_las(4, 9), self.alumno, self.alumno.membresias.get())
+            reglas.reprogramar(
+                clase, a_las(4, 9), self.alumno, self.alumno.membresias.get()
+            )
 
 
 class PruebasTomada(BaseAgenda):
@@ -337,22 +419,39 @@ class PruebasTomada(BaseAgenda):
         membresia = self.instructor.membresias.get()
         with self.assertRaisesMessage(reglas.ReglaRota, "todavía no empieza"):
             reglas.marcar_tomada(self.clase, self.instructor, membresia)
-        clase = reglas.marcar_tomada(self.clase, self.instructor, membresia, ahora=self.clase.inicio)
+        clase = reglas.marcar_tomada(
+            self.clase, self.instructor, membresia, ahora=self.clase.inicio
+        )
         self.assertEqual(clase.estado, Clase.Estado.TOMADA)
 
     def test_otro_instructor_no_la_marca(self):
         with self.assertRaises(PermissionError):
-            reglas.marcar_tomada(self.clase, self.instructor2, self.instructor2.membresias.get(), ahora=self.clase.inicio)
+            reglas.marcar_tomada(
+                self.clase,
+                self.instructor2,
+                self.instructor2.membresias.get(),
+                ahora=self.clase.inicio,
+            )
 
     def test_ni_el_alumno_ni_recepcion(self):
         for usuario in [self.alumno, self.recepcion]:
             with self.assertRaises(PermissionError):
-                reglas.marcar_tomada(self.clase, usuario, usuario.membresias.get(), ahora=self.clase.inicio)
+                reglas.marcar_tomada(
+                    self.clase,
+                    usuario,
+                    usuario.membresias.get(),
+                    ahora=self.clase.inicio,
+                )
 
     def test_una_cancelada_no_se_marca(self):
         reglas.cancelar(self.clase, self.alumno, self.alumno.membresias.get())
         with self.assertRaisesMessage(reglas.ReglaRota, "no se puede marcar"):
-            reglas.marcar_tomada(self.clase, self.direccion, self.direccion.membresias.get(), ahora=self.clase.inicio)
+            reglas.marcar_tomada(
+                self.clase,
+                self.direccion,
+                self.direccion.membresias.get(),
+                ahora=self.clase.inicio,
+            )
 
 
 class PruebasVistasAgenda(BaseAgenda):
@@ -361,39 +460,59 @@ class PruebasVistasAgenda(BaseAgenda):
 
     def test_lista_de_clases_por_rol(self):
         esperado = {
-            self.direccion: True, self.recepcion: True, self.instructor: True,
-            self.instructor2: False, self.alumno: True, self.alumno2: False,
+            self.direccion: True,
+            self.recepcion: True,
+            self.instructor: True,
+            self.instructor2: False,
+            self.alumno: True,
+            self.alumno2: False,
         }
         for usuario, la_ve in esperado.items():
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
                 respuesta = self.client.get(self.url("clases"))
                 self.assertEqual(respuesta.status_code, 200)
-                self.assertEqual(self.url("detalle_clase", self.clase.pk) in respuesta.text, la_ve)
+                self.assertEqual(
+                    self.url("detalle_clase", self.clase.pk) in respuesta.text, la_ve
+                )
                 codigo = 200 if la_ve else 404
-                self.assertEqual(self.client.get(self.url("detalle_clase", self.clase.pk)).status_code, codigo)
+                self.assertEqual(
+                    self.client.get(
+                        self.url("detalle_clase", self.clase.pk)
+                    ).status_code,
+                    codigo,
+                )
 
     def test_otra_escuela_y_anonimo(self):
         self.client.force_login(self.ajeno)
         self.assertEqual(self.client.get(self.url("clases")).status_code, 404)
-        self.assertEqual(self.client.get(self.url("detalle_clase", self.clase.pk)).status_code, 404)
+        self.assertEqual(
+            self.client.get(self.url("detalle_clase", self.clase.pk)).status_code, 404
+        )
         self.client.logout()
         self.assertEqual(self.client.get(self.url("clases")).status_code, 302)
 
     def test_agendar_por_rol(self):
         for usuario, codigo in [
-            (self.alumno, 200), (self.recepcion, 200), (self.direccion, 403), (self.instructor, 403), (self.ajeno, 404),
+            (self.alumno, 200),
+            (self.recepcion, 200),
+            (self.direccion, 403),
+            (self.instructor, 403),
+            (self.ajeno, 404),
         ]:
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
-                self.assertEqual(self.client.get(self.url("agendar")).status_code, codigo)
+                self.assertEqual(
+                    self.client.get(self.url("agendar")).status_code, codigo
+                )
 
     def test_alumno_agenda_desde_la_pagina(self):
         self.client.force_login(self.alumno2)
         mail.outbox.clear()
         fecha = a_las(4, 9)
         respuesta = self.client.post(
-            self.url("agendar"), {"tipo": ESTANDAR, "fecha": fecha.date().isoformat(), "hora": 9}
+            self.url("agendar"),
+            {"tipo": ESTANDAR, "fecha": fecha.date().isoformat(), "hora": 9},
         )
         clase = Clase.objects.get(alumno=self.alumno2)
         self.assertRedirects(respuesta, self.url("detalle_clase", clase.pk))
@@ -406,7 +525,12 @@ class PruebasVistasAgenda(BaseAgenda):
         fecha = a_las(4, 9)
         self.client.post(
             self.url("agendar"),
-            {"tipo": ESTANDAR, "fecha": fecha.date().isoformat(), "hora": 9, "alumno": self.alumno.pk},
+            {
+                "tipo": ESTANDAR,
+                "fecha": fecha.date().isoformat(),
+                "hora": 9,
+                "alumno": self.alumno.pk,
+            },
         )
         self.assertEqual(Clase.objects.get(inicio=fecha).alumno, self.alumno2)
 
@@ -415,7 +539,12 @@ class PruebasVistasAgenda(BaseAgenda):
         fecha = a_las(5, 9)
         self.client.post(
             self.url("agendar"),
-            {"alumno": self.alumno2.pk, "tipo": ESTANDAR, "fecha": fecha.date().isoformat(), "hora": 9},
+            {
+                "alumno": self.alumno2.pk,
+                "tipo": ESTANDAR,
+                "fecha": fecha.date().isoformat(),
+                "hora": 9,
+            },
         )
         clase = Clase.objects.get(inicio=fecha)
         self.assertEqual(clase.alumno, self.alumno2)
@@ -424,14 +553,16 @@ class PruebasVistasAgenda(BaseAgenda):
     def test_regla_rota_se_muestra_en_el_formulario(self):
         self.client.force_login(self.alumno2)
         respuesta = self.client.post(
-            self.url("agendar"), {"tipo": ESTANDAR, "fecha": a_las(3, 10).date().isoformat(), "hora": 10}
+            self.url("agendar"),
+            {"tipo": ESTANDAR, "fecha": a_las(3, 10).date().isoformat(), "hora": 10},
         )
         self.assertContains(respuesta, "No hay vehículos")
 
     def test_hora_fuera_del_horario_por_post(self):
         self.client.force_login(self.alumno2)
         respuesta = self.client.post(
-            self.url("agendar"), {"tipo": ESTANDAR, "fecha": a_las(3, 10).date().isoformat(), "hora": 23}
+            self.url("agendar"),
+            {"tipo": ESTANDAR, "fecha": a_las(3, 10).date().isoformat(), "hora": 23},
         )
         self.assertEqual(respuesta.status_code, 200)
         self.assertFalse(Clase.objects.filter(alumno=self.alumno2).exists())
@@ -451,8 +582,13 @@ class PruebasVistasAgenda(BaseAgenda):
 
     def test_cancelar_tarde_por_la_vista(self):
         self.client.force_login(self.alumno)
-        with patch("django.utils.timezone.now", return_value=self.clase.inicio - timedelta(hours=5)):
-            respuesta = self.client.post(self.url("cancelar_clase", self.clase.pk), follow=True)
+        with patch(
+            "django.utils.timezone.now",
+            return_value=self.clase.inicio - timedelta(hours=5),
+        ):
+            respuesta = self.client.post(
+                self.url("cancelar_clase", self.clase.pk), follow=True
+            )
         self.assertContains(respuesta, "cuenta como tomada")
 
     def test_marcar_tomada_por_la_vista(self):
@@ -462,26 +598,38 @@ class PruebasVistasAgenda(BaseAgenda):
         self.client.force_login(self.alumno)
         self.assertEqual(self.client.post(url).status_code, 403)
         self.client.force_login(self.instructor)
-        with patch("django.utils.timezone.now", return_value=self.clase.inicio + timedelta(minutes=5)):
+        with patch(
+            "django.utils.timezone.now",
+            return_value=self.clase.inicio + timedelta(minutes=5),
+        ):
             self.client.post(url)
         self.clase.refresh_from_db()
         self.assertEqual(self.clase.estado, Clase.Estado.TOMADA)
 
     def test_las_acciones_no_aceptan_get(self):
         self.client.force_login(self.alumno)
-        self.assertEqual(self.client.get(self.url("cancelar_clase", self.clase.pk)).status_code, 405)
+        self.assertEqual(
+            self.client.get(self.url("cancelar_clase", self.clase.pk)).status_code, 405
+        )
 
     def test_transicion_invalida_enviada_a_mano(self):
         reglas.cancelar(self.clase, self.alumno, self.alumno.membresias.get())
         self.client.force_login(self.direccion)
         with patch("django.utils.timezone.now", return_value=self.clase.inicio):
-            respuesta = self.client.post(self.url("clase_tomada", self.clase.pk), follow=True)
+            respuesta = self.client.post(
+                self.url("clase_tomada", self.clase.pk), follow=True
+            )
         self.assertContains(respuesta, "no se puede marcar como tomada")
         self.clase.refresh_from_db()
         self.assertEqual(self.clase.estado, Clase.Estado.CANCELADA)
 
     def test_detalle_muestra_el_historial(self):
-        reglas.cancelar(self.clase, self.recepcion, self.recepcion.membresias.get(), "Lo pidió por teléfono")
+        reglas.cancelar(
+            self.clase,
+            self.recepcion,
+            self.recepcion.membresias.get(),
+            "Lo pidió por teléfono",
+        )
         self.client.force_login(self.alumno)
         respuesta = self.client.get(self.url("detalle_clase", self.clase.pk))
         self.assertContains(respuesta, "Lo pidió por teléfono")
@@ -496,16 +644,21 @@ class PruebasVistasAgenda(BaseAgenda):
         self.client.force_login(self.alumno)
         fecha = a_las(6, 15)
         respuesta = self.client.post(
-            self.url("reprogramar_clase", self.clase.pk), {"fecha": fecha.date().isoformat(), "hora": 15}
+            self.url("reprogramar_clase", self.clase.pk),
+            {"fecha": fecha.date().isoformat(), "hora": 15},
         )
         self.assertRedirects(respuesta, self.url("detalle_clase", self.clase.pk))
         self.clase.refresh_from_db()
-        self.assertEqual((self.clase.estado, self.clase.inicio), (Clase.Estado.AGENDADA, fecha))
+        self.assertEqual(
+            (self.clase.estado, self.clase.inicio), (Clase.Estado.AGENDADA, fecha)
+        )
 
     def test_mantenimiento_desde_la_vista_mueve_las_clases(self):
         self.client.force_login(self.recepcion)
         respuesta = self.client.post(
-            self.url("mantenimiento_vehiculo", self.estandar.pk), {"accion": "entrar"}, follow=True
+            self.url("mantenimiento_vehiculo", self.estandar.pk),
+            {"accion": "entrar"},
+            follow=True,
         )
         self.assertContains(respuesta, "Clases por reprogramar: 1")
         self.clase.refresh_from_db()
@@ -529,6 +682,8 @@ class PruebasVistasAgenda(BaseAgenda):
         self.client.force_login(self.direccion)
         respuesta = self.client.get(self.url("instructores"))
         self.assertContains(respuesta, self.instructor.email)
-        self.assertEqual(respuesta.context["instructores"].get(usuario=self.instructor).proximas, 1)
+        self.assertEqual(
+            respuesta.context["instructores"].get(usuario=self.instructor).proximas, 1
+        )
         self.client.force_login(self.alumno)
         self.assertEqual(self.client.get(self.url("instructores")).status_code, 403)

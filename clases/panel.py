@@ -27,7 +27,11 @@ def periodo(texto):
         primero = hoy.replace(day=1)
     siguiente = (primero + timedelta(days=32)).replace(day=1)
     zona = timezone.get_current_timezone()
-    return primero, datetime.combine(primero, time(), zona), datetime.combine(siguiente, time(), zona)
+    return (
+        primero,
+        datetime.combine(primero, time(), zona),
+        datetime.combine(siguiente, time(), zona),
+    )
 
 
 class VistaIndicadores(MiembroEscuelaMixin, TemplateView):
@@ -41,10 +45,16 @@ class VistaIndicadores(MiembroEscuelaMixin, TemplateView):
         clases = Clase.objects.filter(en_mes, escuela=self.escuela)
         resumen = clases.aggregate(
             total=Count("id"),
-            **{estado: Count("id", filter=Q(estado=estado)) for estado in Clase.Estado.values},
+            **{
+                estado: Count("id", filter=Q(estado=estado))
+                for estado in Clase.Estado.values
+            },
         )
         ingresos = Compra.objects.filter(
-            escuela=self.escuela, estado=Compra.Estado.PAGADA, pagada__gte=desde, pagada__lt=hasta
+            escuela=self.escuela,
+            estado=Compra.Estado.PAGADA,
+            pagada__gte=desde,
+            pagada__lt=hasta,
         ).aggregate(
             total=Sum("precio", default=0),
             compras=Count("id"),
@@ -53,7 +63,9 @@ class VistaIndicadores(MiembroEscuelaMixin, TemplateView):
         )
         examen = Intento.objects.filter(
             escuela=self.escuela, inicio__gte=desde, inicio__lt=hasta
-        ).aggregate(intentos=Count("id"), aprobados=Count("id", filter=Q(aprobado=True)))
+        ).aggregate(
+            intentos=Count("id"), aprobados=Count("id", filter=Q(aprobado=True))
+        )
 
         en_mes_instructor = Q(
             usuario__clases_como_instructor__escuela=self.escuela,
@@ -64,12 +76,25 @@ class VistaIndicadores(MiembroEscuelaMixin, TemplateView):
             Membresia.objects.filter(escuela=self.escuela, rol=Rol.INSTRUCTOR)
             .select_related("usuario")
             .annotate(
-                tomadas=Count("usuario__clases_como_instructor", filter=en_mes_instructor & Q(usuario__clases_como_instructor__estado=Clase.Estado.TOMADA)),
-                agendadas=Count("usuario__clases_como_instructor", filter=en_mes_instructor & Q(usuario__clases_como_instructor__estado=Clase.Estado.AGENDADA)),
+                tomadas=Count(
+                    "usuario__clases_como_instructor",
+                    filter=en_mes_instructor
+                    & Q(usuario__clases_como_instructor__estado=Clase.Estado.TOMADA),
+                ),
+                agendadas=Count(
+                    "usuario__clases_como_instructor",
+                    filter=en_mes_instructor
+                    & Q(usuario__clases_como_instructor__estado=Clase.Estado.AGENDADA),
+                ),
                 canceladas=Count(
                     "usuario__clases_como_instructor",
                     filter=en_mes_instructor
-                    & Q(usuario__clases_como_instructor__estado__in=[Clase.Estado.CANCELADA, Clase.Estado.CANCELADA_TARDE]),
+                    & Q(
+                        usuario__clases_como_instructor__estado__in=[
+                            Clase.Estado.CANCELADA,
+                            Clase.Estado.CANCELADA_TARDE,
+                        ]
+                    ),
                 ),
             )
             .order_by("-tomadas", "usuario__email")
@@ -80,7 +105,14 @@ class VistaIndicadores(MiembroEscuelaMixin, TemplateView):
         por_vehiculo = list(
             Vehiculo.objects.filter(escuela=self.escuela)
             .annotate(
-                horas=Count("clases", filter=Q(clases__inicio__gte=desde, clases__inicio__lt=hasta, clases__estado__in=OCUPAN))
+                horas=Count(
+                    "clases",
+                    filter=Q(
+                        clases__inicio__gte=desde,
+                        clases__inicio__lt=hasta,
+                        clases__estado__in=OCUPAN,
+                    ),
+                )
             )
             .order_by("-horas", "placas")
         )
@@ -100,6 +132,8 @@ class VistaIndicadores(MiembroEscuelaMixin, TemplateView):
             por_instructor=por_instructor,
             por_vehiculo=por_vehiculo,
             horas_del_mes=horas_del_mes,
-            maximo_instructor=max([i.tomadas + i.agendadas for i in por_instructor] + [1]),
+            maximo_instructor=max(
+                [i.tomadas + i.agendadas for i in por_instructor] + [1]
+            ),
         )
         return contexto

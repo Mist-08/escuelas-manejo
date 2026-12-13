@@ -1,4 +1,5 @@
 from django.contrib import admin, messages
+from django.utils.html import format_html
 
 from .models import Escuela, Invitacion, Membresia
 
@@ -19,20 +20,33 @@ class InvitacionInline(admin.TabularInline):
 
 @admin.register(Escuela)
 class EscuelaAdmin(admin.ModelAdmin):
-    list_display = ["nombre", "dueno", "estado", "creada"]
+    list_display = ["vista_logo", "nombre", "dueno", "estado", "creada"]
+    list_display_links = ["vista_logo", "nombre"]
     list_filter = ["estado", "creada"]
     search_fields = ["nombre", "slug", "dueno__email"]
-    readonly_fields = ["slug", "miniatura", "creada"]
+    readonly_fields = ["slug", "miniatura", "vista_logo", "creada"]
     autocomplete_fields = ["dueno"]
     inlines = [MembresiaInline, InvitacionInline]
     actions = ["aprobar"]
 
-    @admin.action(description="Aprobar las escuelas seleccionadas", permissions=["aprobar"])
+    @admin.action(
+        description="Aprobar las escuelas seleccionadas", permissions=["aprobar"]
+    )
     def aprobar(self, request, queryset):
         total = queryset.filter(estado=Escuela.Estado.PENDIENTE).update(
             estado=Escuela.Estado.APROBADA
         )
         self.message_user(request, f"Escuelas aprobadas: {total}.", messages.SUCCESS)
+
+    @admin.display(description="Logo")
+    def vista_logo(self, escuela):
+        """Miniatura en la lista y en el formulario del admin (tema 4.5)."""
+        if not escuela.miniatura:
+            return "—"
+        return format_html(
+            '<img src="{}" alt="" width="48" height="48" style="object-fit:cover;border-radius:6px">',
+            escuela.miniatura.url,
+        )
 
     def has_aprobar_permission(self, request):
         return request.user.has_perm("escuelas.aprobar_escuela")

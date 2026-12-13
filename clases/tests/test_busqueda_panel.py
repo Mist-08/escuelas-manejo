@@ -25,7 +25,14 @@ class PruebasDirectorio(TestCase):
         crear_paquete(cls.leon, "Intensivo de verano", precio="4200")
         crear_vehiculo(cls.leon, "LEO-001", TipoVehiculo.AUTOMATICO)
         cls.norte = crear_escuela("Conducción del Norte")
-        crear_paquete(cls.norte, "Básico", Paquete.Tipo.TEORICO, teoricas=5, practicas=0, precio="900")
+        crear_paquete(
+            cls.norte,
+            "Básico",
+            Paquete.Tipo.TEORICO,
+            teoricas=5,
+            practicas=0,
+            precio="900",
+        )
         crear_vehiculo(cls.norte, "NOR-001", TipoVehiculo.ESTANDAR)
         cls.pendiente = crear_escuela("Autoescuela Pendiente", aprobada=False)
 
@@ -54,16 +61,27 @@ class PruebasDirectorio(TestCase):
         self.assertEqual(self.buscar(transmision="automatico"), ["Autoescuela León"])
         self.assertEqual(self.buscar(tipo="teorico"), ["Conducción del Norte"])
         self.assertEqual(self.buscar(precio_max="1000"), ["Conducción del Norte"])
-        self.assertEqual(self.buscar(precio_max="4200"), ["Autoescuela León", "Conducción del Norte"])
+        self.assertEqual(
+            self.buscar(precio_max="4200"), ["Autoescuela León", "Conducción del Norte"]
+        )
         self.assertEqual(self.buscar(q="autoescuela", transmision="estandar"), [])
-        self.assertEqual(self.buscar(q="norte", tipo="teorico", precio_max="900"), ["Conducción del Norte"])
+        self.assertEqual(
+            self.buscar(q="norte", tipo="teorico", precio_max="900"),
+            ["Conducción del Norte"],
+        )
 
     def test_vehiculo_en_mantenimiento_no_cuenta_para_el_filtro(self):
         Vehiculo.objects.filter(placas="LEO-001").update(en_mantenimiento=True)
         self.assertEqual(self.buscar(transmision="automatico"), [])
 
     def test_filtros_invalidos_se_ignoran(self):
-        for filtros in [{"precio_max": "abc"}, {"precio_max": "-5"}, {"precio_max": "NaN"}, {"transmision": "x"}, {"tipo": "y"}]:
+        for filtros in [
+            {"precio_max": "abc"},
+            {"precio_max": "-5"},
+            {"precio_max": "NaN"},
+            {"transmision": "x"},
+            {"tipo": "y"},
+        ]:
             self.assertEqual(len(self.buscar(**filtros)), 2)
 
     def test_paginacion_conserva_los_filtros(self):
@@ -93,7 +111,12 @@ class PruebasDirectorio(TestCase):
         respuesta = self.client.get(reverse("escuela_publica", args=[self.leon.slug]))
         self.assertContains(respuesta, "Intensivo de verano")
         self.assertEqual(respuesta.context["flota"], {"automatico": 1})
-        self.assertEqual(self.client.get(reverse("escuela_publica", args=[self.pendiente.slug])).status_code, 404)
+        self.assertEqual(
+            self.client.get(
+                reverse("escuela_publica", args=[self.pendiente.slug])
+            ).status_code,
+            404,
+        )
 
 
 class PruebasBusquedaDeClases(TestCase):
@@ -110,14 +133,18 @@ class PruebasBusquedaDeClases(TestCase):
         for numero, alumno in enumerate([cls.jose, cls.ana]):
             aprobar_examen(alumno, cls.escuela)
             comprar(alumno, cls.escuela)
-            reglas.agendar(cls.escuela, alumno, "estandar", a_las(3 + numero, 10), alumno)
+            reglas.agendar(
+                cls.escuela, alumno, "estandar", a_las(3 + numero, 10), alumno
+            )
 
     def test_busqueda_sin_acentos(self):
         self.client.force_login(self.recepcion)
         url = reverse("clases", args=[self.escuela.slug])
         for texto in ["jose", "MUNOZ", "jose@ejemplo"]:
             respuesta = self.client.get(url, {"q": texto})
-            self.assertEqual([c.alumno for c in respuesta.context["clases"]], [self.jose], texto)
+            self.assertEqual(
+                [c.alumno for c in respuesta.context["clases"]], [self.jose], texto
+            )
         respuesta = self.client.get(url, {"q": "bus-001"})
         self.assertEqual(len(respuesta.context["clases"]), 2)
 
@@ -141,7 +168,9 @@ class PruebasIndicadores(TestCase):
         cls.ajeno = cls.otra.dueno
         aprobar_examen(cls.alumno, cls.escuela)
         compra = comprar(cls.alumno, cls.escuela)
-        Compra.objects.filter(pk=compra.pk).update(pagada=timezone.now(), metodo=Compra.Metodo.TARJETA)
+        Compra.objects.filter(pk=compra.pk).update(
+            pagada=timezone.now(), metodo=Compra.Metodo.TARJETA
+        )
         # Una compra pagada en otra escuela no debe sumar.
         ajeno = agregar_miembro(cls.otra, "alumno_norte", Rol.ALUMNO)
         otra = comprar(ajeno, cls.otra)
@@ -151,7 +180,13 @@ class PruebasIndicadores(TestCase):
         return reverse("indicadores", args=[self.escuela.slug])
 
     def test_solo_direccion(self):
-        for usuario, codigo in [(self.direccion, 200), (self.recepcion, 403), (self.instructor, 403), (self.alumno, 403), (self.ajeno, 404)]:
+        for usuario, codigo in [
+            (self.direccion, 200),
+            (self.recepcion, 403),
+            (self.instructor, 403),
+            (self.alumno, 403),
+            (self.ajeno, 404),
+        ]:
             self.client.force_login(usuario)
             with self.subTest(usuario=usuario.username):
                 self.assertEqual(self.client.get(self.url()).status_code, codigo)
@@ -160,21 +195,38 @@ class PruebasIndicadores(TestCase):
         ahora = timezone.localtime()
         inicio = ahora.replace(hour=10, minute=0, second=0, microsecond=0)
         tomada = Clase.objects.create(
-            escuela=self.escuela, alumno=self.alumno, instructor=self.instructor, vehiculo=self.auto,
-            tipo_vehiculo="estandar", inicio=inicio.replace(day=1), estado=Clase.Estado.TOMADA,
+            escuela=self.escuela,
+            alumno=self.alumno,
+            instructor=self.instructor,
+            vehiculo=self.auto,
+            tipo_vehiculo="estandar",
+            inicio=inicio.replace(day=1),
+            estado=Clase.Estado.TOMADA,
         )
         Clase.objects.create(
-            escuela=self.escuela, alumno=self.alumno, instructor=self.instructor, vehiculo=self.auto,
-            tipo_vehiculo="estandar", inicio=inicio.replace(day=1, hour=12), estado=Clase.Estado.CANCELADA,
+            escuela=self.escuela,
+            alumno=self.alumno,
+            instructor=self.instructor,
+            vehiculo=self.auto,
+            tipo_vehiculo="estandar",
+            inicio=inicio.replace(day=1, hour=12),
+            estado=Clase.Estado.CANCELADA,
         )
         # Del mes anterior: no cuenta.
         Clase.objects.create(
-            escuela=self.escuela, alumno=self.alumno, instructor=self.instructor, vehiculo=self.auto,
-            tipo_vehiculo="estandar", inicio=inicio.replace(day=1) - timedelta(days=3), estado=Clase.Estado.TOMADA,
+            escuela=self.escuela,
+            alumno=self.alumno,
+            instructor=self.instructor,
+            vehiculo=self.auto,
+            tipo_vehiculo="estandar",
+            inicio=inicio.replace(day=1) - timedelta(days=3),
+            estado=Clase.Estado.TOMADA,
         )
         self.client.force_login(self.direccion)
         contexto = self.client.get(self.url(), {"mes": ahora.strftime("%Y-%m")}).context
-        self.assertEqual((contexto["resumen"]["total"], contexto["resumen"]["tomada"]), (2, 1))
+        self.assertEqual(
+            (contexto["resumen"]["total"], contexto["resumen"]["tomada"]), (2, 1)
+        )
         self.assertEqual(contexto["ingresos"]["total"], Decimal("2500.00"))
         self.assertEqual(contexto["ingresos"]["tarjeta"], Decimal("2500.00"))
         instructor = contexto["por_instructor"][0]
@@ -182,7 +234,9 @@ class PruebasIndicadores(TestCase):
         vehiculo = next(v for v in contexto["por_vehiculo"] if v == self.auto)
         self.assertEqual(vehiculo.horas, 1)
         self.assertGreater(vehiculo.uso, 0)
-        self.assertEqual((contexto["examen"]["intentos"], contexto["examen"]["aprobados"]), (1, 1))
+        self.assertEqual(
+            (contexto["examen"]["intentos"], contexto["examen"]["aprobados"]), (1, 1)
+        )
         anterior = (inicio.replace(day=1) - timedelta(days=3)).strftime("%Y-%m")
         contexto = self.client.get(self.url(), {"mes": anterior}).context
         self.assertEqual(contexto["resumen"]["tomada"], 1)
@@ -192,7 +246,9 @@ class PruebasIndicadores(TestCase):
         self.client.force_login(self.direccion)
         for mes in ["abc", "2026-13", ""]:
             respuesta = self.client.get(self.url(), {"mes": mes})
-            self.assertEqual(respuesta.context["mes"], timezone.localdate().replace(day=1))
+            self.assertEqual(
+                respuesta.context["mes"], timezone.localdate().replace(day=1)
+            )
 
     def test_sin_n_mas_1(self):
         for numero in range(4):
@@ -215,13 +271,17 @@ class PruebasInicioDeLaEscuela(TestCase):
         crear_vehiculo(cls.escuela, "INI-001", TipoVehiculo.ESTANDAR)
         aprobar_examen(cls.alumno, cls.escuela)
         comprar(cls.alumno, cls.escuela)
-        cls.clase = reglas.agendar(cls.escuela, cls.alumno, "estandar", a_las(2, 9), cls.alumno)
+        cls.clase = reglas.agendar(
+            cls.escuela, cls.alumno, "estandar", a_las(2, 9), cls.alumno
+        )
 
     def test_alumno_ve_su_saldo_y_sus_clases(self):
         self.client.force_login(self.alumno)
         respuesta = self.client.get(reverse("panel_escuela", args=[self.escuela.slug]))
         self.assertContains(respuesta, "9 disponibles")
-        self.assertContains(respuesta, reverse("detalle_clase", args=[self.escuela.slug, self.clase.pk]))
+        self.assertContains(
+            respuesta, reverse("detalle_clase", args=[self.escuela.slug, self.clase.pk])
+        )
 
     def test_instructor_ve_las_que_imparte(self):
         self.client.force_login(self.instructor)
@@ -231,7 +291,9 @@ class PruebasInicioDeLaEscuela(TestCase):
         self.assertNotContains(respuesta, "disponibles")
 
     def test_direccion_ve_el_aviso_de_por_reprogramar(self):
-        reglas.vehiculo_a_mantenimiento(Vehiculo.objects.get(placas="INI-001"), self.escuela.dueno)
+        reglas.vehiculo_a_mantenimiento(
+            Vehiculo.objects.get(placas="INI-001"), self.escuela.dueno
+        )
         self.client.force_login(self.escuela.dueno)
         respuesta = self.client.get(reverse("panel_escuela", args=[self.escuela.slug]))
         self.assertContains(respuesta, "Hay 1 clase por reprogramar")

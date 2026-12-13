@@ -36,5 +36,13 @@ class IntentoAdmin(admin.ModelAdmin):
     list_display = ["alumno", "escuela", "numero", "inicio", "calificacion", "aprobado"]
     list_filter = ["aprobado", "escuela"]
     search_fields = ["alumno__email"]
-    readonly_fields = ["inicio", "limite", "entregado", "aciertos", "total", "calificacion", "aprobado"]
+    readonly_fields = [
+        "inicio",
+        "limite",
+        "entregado",
+        "aciertos",
+        "total",
+        "calificacion",
+        "aprobado",
+    ]
     inlines = [RespuestaInline]

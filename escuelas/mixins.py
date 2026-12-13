@@ -26,7 +26,9 @@ class MiembroEscuelaMixin(LoginRequiredMixin):
             Escuela, slug=kwargs["slug"], estado=Escuela.Estado.APROBADA
         )
         try:
-            self.membresia = Membresia.objects.get(escuela=self.escuela, usuario=request.user)
+            self.membresia = Membresia.objects.get(
+                escuela=self.escuela, usuario=request.user
+            )
         except Membresia.DoesNotExist:
             raise Http404("No eres miembro de esta escuela.")
         if self.roles is not None and self.membresia.rol not in self.roles:

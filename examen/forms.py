@@ -15,7 +15,9 @@ class FormularioTema(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = self.cleaned_data["nombre"].strip()
-        if Tema.objects.filter(escuela=self.instance.escuela, nombre__iexact=nombre).exists():
+        if Tema.objects.filter(
+            escuela=self.instance.escuela, nombre__iexact=nombre
+        ).exists():
             raise forms.ValidationError("Ese tema ya existe.")
         return nombre
 
@@ -43,7 +45,9 @@ class BaseOpciones(BaseInlineFormSet):
         ]
         if len(llenas) < 2:
             raise forms.ValidationError("Escribe al menos 2 opciones.")
-        correctas = sum(1 for formulario in llenas if formulario.cleaned_data.get("correcta"))
+        correctas = sum(
+            1 for formulario in llenas if formulario.cleaned_data.get("correcta")
+        )
         if correctas != 1:
             raise forms.ValidationError("Marca exactamente una opción correcta.")
 

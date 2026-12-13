@@ -15,5 +15,7 @@ def enviar_aviso(plantilla, destinatarios, contexto):
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=list(destinatarios),
     )
-    mensaje.attach_alternative(render_to_string(f"correos/{plantilla}.html", contexto), "text/html")
+    mensaje.attach_alternative(
+        render_to_string(f"correos/{plantilla}.html", contexto), "text/html"
+    )
     mensaje.send()

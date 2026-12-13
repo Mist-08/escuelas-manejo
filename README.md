@@ -97,6 +97,7 @@ Cada cambio queda en `HistorialClase`: quién, cuándo, de qué estado a cuál y
 - **Archivos:** logos y fotos con miniatura generada con Pillow; tarjeta de circulación validada como PDF de verdad (extensión, tamaño y primeros bytes).
 - **Búsqueda:** directorio público (`/directorio/`) y lista de clases, sin acentos (`unaccent`), con filtros combinables y paginación que los conserva.
 - **Panel de indicadores** por mes para dirección: ingresos, clases por estado, por instructor y uso de cada vehículo, con `annotate` y `aggregate`.
+- **Ingreso con redes sociales** (allauth): Discord, GitHub, GitLab y Google. Cada botón aparece solo si su proveedor tiene llaves en el `.env` (`DISCORD_CLIENT_ID`, `GITHUB_CLIENT_ID`, …). En el menú de la cuenta, **Cuentas conectadas** liga o desliga redes. Cerrar sesión pide confirmación y solo sale por POST.
 - **Rendimiento:** `assertNumQueries` en todas las listas, índices en lo que se filtra y el directorio en caché con Redis; la caché se invalida con señales al cambiar escuelas, paquetes o vehículos.
 
 ## Desarrollo
@@ -117,6 +118,10 @@ Abre http://127.0.0.1:8000/. Los correos aparecen en `docker compose logs web`.
 ```
 $ docker compose exec web python manage.py cargar_demo autoescuela-centro
 ```
+
+**Redes sociales en tu computadora.** Registra una aplicación de desarrollo en cada proveedor con la URL de retorno `http://127.0.0.1:8000/cuentas/<proveedor>/login/callback/` (`discord`, `github`, `gitlab` o `google`) y pon su client ID y su secreto en el `.env`. En producción se registra otra aplicación con `https://volante.22130836.fs2.jcarlos19.com/cuentas/<proveedor>/login/callback/`.
+
+**Formato y dependencias.** El código está formateado con Black (`black .`). `pip-audit -r requirements.txt` no encuentra vulnerabilidades conocidas (Django 5.2.20 LTS, Pillow 13.0.0, certifi 2026.10.18 y oauthlib 4.0.1).
 
 **Stripe en tu computadora.** Pon tus llaves de prueba en `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` y agrega `COMPOSE_PROFILES=stripe` al `.env`: se levanta Stripe CLI y reenvía los eventos a `/pagos/webhook/`.
 

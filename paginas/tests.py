@@ -42,3 +42,22 @@ class PruebasErrores(TestCase):
         self.assertContains(respuesta, "Algo salió mal", status_code=500)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("falla de prueba", mail.outbox[0].body)
+
+
+class PruebasArchivosEstaticos(TestCase):
+    """El JavaScript propio y el enlace activo de la barra (tema 3.5)."""
+
+    def test_base_js_marca_el_enlace_activo(self):
+        from django.contrib.staticfiles import finders
+
+        ruta = finders.find("js/base.js")
+        self.assertIsNotNone(ruta)
+        with open(ruta, encoding="utf-8") as archivo:
+            codigo = archivo.read()
+        self.assertIn("#menu-principal .nav-link", codigo)
+        self.assertIn('classList.add("active")', codigo)
+
+    def test_la_plantilla_carga_base_js_y_el_menu(self):
+        respuesta = self.client.get("/")
+        self.assertContains(respuesta, "js/base.js")
+        self.assertContains(respuesta, 'id="menu-principal"')

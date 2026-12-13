@@ -10,6 +10,10 @@ urlpatterns = [
     path("intentos/<uuid:pk>/", views.VistaIntento.as_view(), name="intento"),
     path("preguntas/", views.VistaPreguntas.as_view(), name="preguntas"),
     path("preguntas/nueva/", views.VistaNuevaPregunta.as_view(), name="nueva_pregunta"),
-    path("preguntas/<uuid:pk>/editar/", views.VistaEditarPregunta.as_view(), name="editar_pregunta"),
+    path(
+        "preguntas/<uuid:pk>/editar/",
+        views.VistaEditarPregunta.as_view(),
+        name="editar_pregunta",
+    ),
     path("temas/nuevo/", views.VistaNuevoTema.as_view(), name="nuevo_tema"),
 ]

@@ -28,9 +28,30 @@ VEHICULOS = [
 ]
 
 PAQUETES = [
-    ("Teórico", Paquete.Tipo.TEORICO, 8, 0, "1200.00", "Reglamento, señales y manejo defensivo en aula."),
-    ("Práctico 10 clases", Paquete.Tipo.PRACTICO, 0, 10, "3500.00", "Diez clases de una hora con instructor."),
-    ("Completo", Paquete.Tipo.MIXTO, 8, 15, "5900.00", "Teoría más quince prácticas: lo más pedido."),
+    (
+        "Teórico",
+        Paquete.Tipo.TEORICO,
+        8,
+        0,
+        "1200.00",
+        "Reglamento, señales y manejo defensivo en aula.",
+    ),
+    (
+        "Práctico 10 clases",
+        Paquete.Tipo.PRACTICO,
+        0,
+        10,
+        "3500.00",
+        "Diez clases de una hora con instructor.",
+    ),
+    (
+        "Completo",
+        Paquete.Tipo.MIXTO,
+        8,
+        15,
+        "5900.00",
+        "Teoría más quince prácticas: lo más pedido.",
+    ),
 ]
 
 
@@ -65,10 +86,21 @@ class Command(BaseCommand):
             if Vehiculo.objects.filter(placas=placas).exists():
                 self.stdout.write(f"Vehículo {placas}: ya existía")
                 continue
-            vehiculo = Vehiculo(escuela=escuela, placas=placas, marca=marca, modelo=modelo, anio=anio, tipo=tipo)
-            with (DATOS / f"{placas}.jpg").open("rb") as foto, (DATOS / f"{placas}.pdf").open("rb") as tarjeta:
+            vehiculo = Vehiculo(
+                escuela=escuela,
+                placas=placas,
+                marca=marca,
+                modelo=modelo,
+                anio=anio,
+                tipo=tipo,
+            )
+            with (DATOS / f"{placas}.jpg").open("rb") as foto, (
+                DATOS / f"{placas}.pdf"
+            ).open("rb") as tarjeta:
                 vehiculo.foto.save(f"{placas.lower()}.jpg", File(foto), save=False)
-                vehiculo.tarjeta_circulacion.save(f"tarjeta-{placas.lower()}.pdf", File(tarjeta), save=False)
+                vehiculo.tarjeta_circulacion.save(
+                    f"tarjeta-{placas.lower()}.pdf", File(tarjeta), save=False
+                )
                 vehiculo.save()
             self.stdout.write(f"Vehículo {vehiculo}: nuevo")
 
