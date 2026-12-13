@@ -2,7 +2,8 @@ from datetime import date, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, IntegerField, Min, OuterRef, Q, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.views import View
@@ -11,11 +12,12 @@ from django.views.generic.detail import SingleObjectMixin
 
 from escuelas.mixins import MiembroEscuelaMixin
 from escuelas.models import Membresia, Rol
+from examen.models import Intento
 from examen.reglas import aprobo_examen
 
 from . import reglas
 from .forms import FormularioAgendar, FormularioHorario, FormularioPaquete, FormularioVehiculo
-from .models import Clase, Paquete, TipoVehiculo, Vehiculo
+from .models import Clase, Compra, Paquete, TipoVehiculo, Vehiculo
 
 PERSONAL = [Rol.DIRECCION, Rol.RECEPCION, Rol.INSTRUCTOR]
 
@@ -381,3 +383,70 @@ class VistaInstructores(MiembroEscuelaMixin, ListView):
             )
             .order_by("usuario__email")
         )
+
+
+def _total(consulta, campo):
+    """Subconsulta que suma o cuenta por alumno, sin una consulta por fila."""
+    return Coalesce(
+        Subquery(consulta.values("alumno").annotate(total=campo).values("total")[:1], output_field=IntegerField()),
+        Value(0),
+    )
+
+
+class VistaAlumnos(MiembroEscuelaMixin, ListView):
+    """Avance de cada alumno: examen, prácticas compradas, tomadas y disponibles, y su próxima clase."""
+
+    model = Membresia
+    roles = [Rol.DIRECCION, Rol.RECEPCION, Rol.INSTRUCTOR]
+    template_name = "clases/alumnos.html"
+    context_object_name = "alumnos"
+    paginate_by = 20
+
+    def get_queryset(self):
+        ahora = timezone.now()
+        del_alumno = {"escuela": self.escuela, "alumno": OuterRef("usuario")}
+        compras = Compra.objects.filter(estado=Compra.Estado.PAGADA, **del_alumno)
+        clases = Clase.objects.filter(**del_alumno)
+        consulta = (
+            super()
+            .get_queryset()
+            .filter(rol=Rol.ALUMNO)
+            .select_related("usuario")
+            .annotate(
+                compradas=_total(compras, Sum("clases_practicas")),
+                consumidas=_total(clases.filter(estado__in=reglas.CONSUMEN), Count("id")),
+                tomadas=_total(clases.filter(estado=Clase.Estado.TOMADA), Count("id")),
+                intentos=_total(Intento.objects.filter(**del_alumno), Count("id")),
+                aprobado=Exists(Intento.objects.filter(aprobado=True, **del_alumno)),
+                proxima=Subquery(
+                    clases.filter(estado=Clase.Estado.AGENDADA, inicio__gte=ahora)
+                    .values("alumno")
+                    .annotate(primera=Min("inicio"))
+                    .values("primera")[:1]
+                ),
+            )
+            .order_by("usuario__first_name", "usuario__last_name", "usuario__username")
+        )
+        texto = self.request.GET.get("q", "").strip()
+        if texto:
+            consulta = consulta.filter(
+                Q(usuario__first_name__unaccent__icontains=texto)
+                | Q(usuario__last_name__unaccent__icontains=texto)
+                | Q(usuario__email__icontains=texto)
+            )
+        if self.request.GET.get("examen") == "aprobado":
+            consulta = consulta.filter(aprobado=True)
+        elif self.request.GET.get("examen") == "pendiente":
+            consulta = consulta.filter(aprobado=False)
+        return consulta
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        for membresia_alumno in contexto["alumnos"]:
+            membresia_alumno.disponibles = membresia_alumno.compradas - membresia_alumno.consumidas
+            membresia_alumno.avance = (
+                round(100 * membresia_alumno.tomadas / membresia_alumno.compradas) if membresia_alumno.compradas else 0
+            )
+        contexto["q"] = self.request.GET.get("q", "")
+        contexto["examen"] = self.request.GET.get("examen", "")
+        return contexto

@@ -14,8 +14,8 @@ Las escuelas de manejo agendan clases por teléfono, se les cruzan instructores 
 |---|---|---|
 | Plataforma | grupo de Django con el permiso propio `escuelas.aprobar_escuela` | Aprueba o rechaza las escuelas registradas. |
 | Dirección | membresía en una escuela | Paquetes, vehículos, banco de preguntas, invitaciones, indicadores; marca clases tomadas. |
-| Recepción | membresía | Invita alumnos, agenda por ellos, cancela y reprograma, manda autos a mantenimiento. |
-| Instructor | membresía | Ve sus clases, las marca como tomadas, escribe preguntas del examen. |
+| Recepción | membresía | Invita alumnos, agenda por ellos, cancela y reprograma, manda autos a mantenimiento, ve el avance de cada alumno. |
+| Instructor | membresía | Ve sus clases, las marca como tomadas, escribe preguntas del examen y ve el avance de los alumnos (sin sus correos). |
 | Alumno | membresía | Compra paquetes, presenta el examen, agenda, cancela y reprograma sus clases. |
 
 ### Nombre visible y privacidad
@@ -35,6 +35,8 @@ Cualquier usuario registra una escuela; queda pendiente hasta que la plataforma 
 | Vehículo en mantenimiento: no se agenda y sus clases quedan por reprogramar | `vehiculo_a_mantenimiento`, `elegir_vehiculo` | — |
 | Clases disponibles = compradas (pagadas) − consumidas | `saldo` | `compra_con_practicas_tiene_transmision` |
 | +2: preguntas al azar por tema, tiempo límite en el servidor, 3 intentos con 24 h entre ellos | `examen/reglas.py` | `maximo_tres_intentos`, `numero_de_intento_unico` |
+
+**Avance del alumno** (`/o/<escuela>/alumnos/`, dirección, recepción e instructores): examen, prácticas compradas, tomadas y disponibles, porcentaje de avance y próxima clase, en una sola consulta con subconsultas anotadas; búsqueda sin acentos y filtro por examen. El alumno ve su propio avance en el inicio de su escuela.
 
 Lo que vence (invitaciones, intentos del examen) se calcula al consultarlo; nada se ejecuta solo. Las operaciones que compiten (agendar, iniciar un intento, aceptar una invitación) bloquean la fila con `select_for_update` y la base de datos rechaza lo que se cuele.
 
@@ -124,7 +126,7 @@ $ docker compose exec web python manage.py cargar_demo autoescuela-centro
 $ docker compose exec web python manage.py test
 ```
 
-Cada vista protegida se prueba con cada rol y con un usuario anónimo, el aislamiento entre escuelas, cada regla con sus casos límite (horas que se tocan, exactamente 24 h, el último intento, doble envío, datos alterados) y el webhook, incluido el evento repetido. GitHub Actions las corre con cada `git push`.
+Cada vista protegida se prueba con cada rol, con un miembro de otra escuela y con un usuario anónimo (la tabla completa está en `clases/tests/test_matriz_roles.py`), el aislamiento entre escuelas, cada regla con sus casos límite (horas que se tocan, exactamente 24 h, el último intento, doble envío, datos alterados) y el webhook, incluido el evento repetido. GitHub Actions las corre con cada `git push`.
 
 ## Producción
 
@@ -140,7 +142,7 @@ $ docker compose exec web python manage.py crear_grupos
 $ docker compose exec web python manage.py createsuperuser
 ```
 
-Nginx con `deploy/volante.conf` y `certbot --nginx`; después se activan en el `.env` `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`, y `check --deploy` solo deja W005 y W021. Los errores llegan por correo a `ADMINS`. PostgreSQL tiene healthcheck y Django espera a que esté listo.
+Nginx con `deploy/volante.conf` y `certbot --nginx`; después se activan en el `.env` `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`; con HSTS activo también se activan `SECURE_HSTS_INCLUDE_SUBDOMAINS` y `SECURE_HSTS_PRELOAD`, y `check --deploy` queda limpio. Los errores llegan por correo a `ADMINS`. PostgreSQL tiene healthcheck y Django espera a que esté listo.
 
 **Respaldo diario con cron** (`deploy/respaldar.sh`, base de datos y archivos, 7 días):
 

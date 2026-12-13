@@ -42,6 +42,12 @@
            href="{% url 'vehiculos' escuela.slug %}"><i class="bi bi-car-front me-1"></i>Vehículos</a>
       </li>
     {% endif %}
+    {% if membresia.rol != "alumno" %}
+      <li class="nav-item">
+        <a class="nav-link{% if url == 'alumnos' %} active{% endif %}"
+           href="{% url 'alumnos' escuela.slug %}"><i class="bi bi-mortarboard me-1"></i>Alumnos</a>
+      </li>
+    {% endif %}
     {% if membresia.rol == "direccion" %}
       <li class="nav-item">
         <a class="nav-link{% if url == 'indicadores' %} active{% endif %}"

@@ -27,6 +27,7 @@ urlpatterns += [
     path("clases/<uuid:pk>/tomada/", views.VistaClaseTomada.as_view(), name="clase_tomada"),
     path("clases/<uuid:pk>/reprogramar/", views.VistaReprogramar.as_view(), name="reprogramar_clase"),
     path("instructores/", views.VistaInstructores.as_view(), name="instructores"),
+    path("alumnos/", views.VistaAlumnos.as_view(), name="alumnos"),
 ]
 
 urlpatterns += [
