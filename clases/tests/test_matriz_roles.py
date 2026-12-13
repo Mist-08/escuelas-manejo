@@ -12,7 +12,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from escuelas.fabricas import agregar_miembro, crear_escuela
-from escuelas.models import Rol
+from escuelas.models import Invitacion, Rol
 from examen.models import Pregunta
 from examen.reglas import iniciar_intento
 
@@ -75,6 +75,9 @@ class PruebasMatrizDeRoles(TestCase):
         call_command("cargar_banco_preguntas", cls.escuela.slug, stdout=StringIO())
         cls.pregunta = Pregunta.objects.filter(escuela=cls.escuela).first()
         cls.intento = iniciar_intento(alumno, cls.escuela)
+        cls.invitacion = Invitacion.objects.create(
+            escuela=cls.escuela, correo="nuevo@ejemplo.mx", rol=Rol.ALUMNO, invitada_por=cls.escuela.dueno
+        )
 
     def url(self, nombre, *args):
         return reverse(nombre, args=[self.escuela.slug, *args])
@@ -94,6 +97,7 @@ class PruebasMatrizDeRoles(TestCase):
         paginas = [
             ("panel_escuela", [], esperado(TODOS)),
             ("miembros", [], esperado(["direccion", "recepcion"])),
+            ("cancelar_invitacion", [self.invitacion.pk], esperado(["direccion", "recepcion"])),
             ("paquetes", [], esperado(TODOS)),
             ("nuevo_paquete", [], esperado(["direccion"])),
             ("editar_paquete", [self.paquete.pk], esperado(["direccion"])),

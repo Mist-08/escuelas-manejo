@@ -22,7 +22,7 @@ Las escuelas de manejo agendan clases por teléfono, se les cruzan instructores 
 
 El registro pide nombre y apellidos, y cada quien los cambia en **Mi perfil** (`/cuentas/perfil/`). En todo el sitio y en los correos se muestra ese nombre (`UsuarioPersonalizado.nombre_visible`); quien todavía no lo tiene ve un aviso para agregarlo, y mientras tanto se muestra su nombre de usuario, nunca su correo. El correo solo lo ven dirección y recepción (Miembros, Instructores, al agendar por un alumno) y la plataforma al aprobar escuelas.
 
-Cualquier usuario registra una escuela; queda pendiente hasta que la plataforma la aprueba. El dueño invita a su personal y a sus alumnos por correo con un enlace de un solo uso que vence a los 7 días. Un usuario puede pertenecer a varias escuelas con roles distintos.
+Cualquier usuario registra una escuela; queda pendiente hasta que la plataforma la aprueba. El dueño invita a su personal y a sus alumnos por correo con un enlace de un solo uso que vence a los 7 días. Desde **Miembros** se puede cancelar una invitación pendiente (`DeleteView` con `SuccessMessageMixin`): su enlace deja de servir; recepción solo cancela las de alumnos. Un usuario puede pertenecer a varias escuelas con roles distintos.
 
 ## Reglas del tema y dónde se cumplen
 
@@ -126,7 +126,7 @@ $ docker compose exec web python manage.py cargar_demo autoescuela-centro
 $ docker compose exec web python manage.py test
 ```
 
-Cada vista protegida se prueba con cada rol, con un miembro de otra escuela y con un usuario anónimo (la tabla completa está en `clases/tests/test_matriz_roles.py`), el aislamiento entre escuelas, cada regla con sus casos límite (horas que se tocan, exactamente 24 h, el último intento, doble envío, datos alterados) y el webhook, incluido el evento repetido. GitHub Actions las corre con cada `git push`.
+Cada vista protegida se prueba con cada rol, con un miembro de otra escuela y con un usuario anónimo (la tabla completa de 23 páginas está en `clases/tests/test_matriz_roles.py`), el aislamiento entre escuelas, cada regla con sus casos límite (horas que se tocan, exactamente 24 h, el último intento, doble envío, datos alterados) y el webhook, incluido el evento repetido. GitHub Actions las corre con cada `git push`.
 
 ## Producción
 

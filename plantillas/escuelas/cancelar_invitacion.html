@@ -1,0 +1,23 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Cancelar invitación · {{ escuela }}{% endblock titulo %}
+
+{% block contenido %}
+  {% include "escuelas/_menu_escuela.html" %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h4"><i class="bi bi-envelope-x text-danger me-2"></i>¿Cancelar la invitación?</h2>
+          <p class="mb-1">Para <strong>{{ invitacion.correo }}</strong> como <strong>{{ invitacion.get_rol_display|lower }}</strong>.</p>
+          <p class="text-body-secondary">El enlace que recibió por correo dejará de funcionar. Si te equivocaste, puedes enviarle una invitación nueva.</p>
+          <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, cancelar la invitación</button>
+            <a href="{% url 'miembros' escuela.slug %}" class="btn btn-outline-primary">Volver</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock contenido %}

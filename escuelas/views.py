@@ -2,12 +2,13 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, DetailView, FormView, ListView, TemplateView
+from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, TemplateView
 
 from .correos import enviar_aviso
 from .forms import FormularioEscuela, FormularioInvitacion
@@ -164,6 +165,31 @@ class VistaInvitar(MiembroEscuelaMixin, FormView):
         )
         messages.success(self.request, f"Enviamos la invitación a {invitacion.correo}.")
         return redirect("miembros", slug=self.escuela.slug)
+
+
+class VistaCancelarInvitacion(MiembroEscuelaMixin, SuccessMessageMixin, DeleteView):
+    """Cancela una invitación pendiente: su enlace deja de servir.
+
+    Dirección cancela cualquiera; recepción, solo las de alumnos (las únicas que puede enviar).
+    Una invitación ya aceptada no se toca: responde 404.
+    """
+
+    model = Invitacion
+    roles = [Rol.DIRECCION, Rol.RECEPCION]
+    template_name = "escuelas/cancelar_invitacion.html"
+    context_object_name = "invitacion"
+
+    def get_queryset(self):
+        pendientes = super().get_queryset().filter(aceptada__isnull=True)
+        if self.membresia.rol == Rol.RECEPCION:
+            pendientes = pendientes.filter(rol=Rol.ALUMNO)
+        return pendientes
+
+    def get_success_message(self, cleaned_data):
+        return f"Cancelamos la invitación a {self.object.correo}."
+
+    def get_success_url(self):
+        return reverse("miembros", args=[self.escuela.slug])
 
 
 class VistaAceptarInvitacion(LoginRequiredMixin, DetailView):

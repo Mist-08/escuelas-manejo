@@ -26,13 +26,18 @@
         <h2 class="h5 mt-3">Invitaciones pendientes</h2>
         <ul class="list-group">
           {% for invitacion in invitaciones %}
-            <li class="list-group-item d-flex justify-content-between">
-              <span>{{ invitacion.correo }} · {{ invitacion.get_rol_display }}</span>
-              {% if invitacion.vencida %}
-                <span class="badge text-bg-secondary">Vencida</span>
-              {% else %}
-                <small class="text-body-secondary">Vence el {{ invitacion.vence|date:"j M" }}</small>
-              {% endif %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span><i class="bi bi-envelope me-1 text-body-secondary"></i>{{ invitacion.correo }} · {{ invitacion.get_rol_display }}</span>
+              <span class="d-flex align-items-center gap-2">
+                {% if invitacion.vencida %}
+                  <span class="badge text-bg-secondary">Vencida</span>
+                {% else %}
+                  <small class="text-body-secondary">Vence el {{ invitacion.vence|date:"j M" }}</small>
+                {% endif %}
+                {% if membresia.rol == "direccion" or invitacion.rol == "alumno" %}
+                  <a href="{% url 'cancelar_invitacion' escuela.slug invitacion.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg me-1"></i>Cancelar</a>
+                {% endif %}
+              </span>
             </li>
           {% endfor %}
         </ul>

@@ -13,4 +13,9 @@ urlpatterns = [
     path("o/<slug:slug>/", views.VistaPanelEscuela.as_view(), name="panel_escuela"),
     path("o/<slug:slug>/miembros/", views.VistaMiembros.as_view(), name="miembros"),
     path("o/<slug:slug>/miembros/invitar/", views.VistaInvitar.as_view(), name="invitar"),
+    path(
+        "o/<slug:slug>/miembros/invitaciones/<uuid:pk>/cancelar/",
+        views.VistaCancelarInvitacion.as_view(),
+        name="cancelar_invitacion",
+    ),
 ]

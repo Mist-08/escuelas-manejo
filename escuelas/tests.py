@@ -377,3 +377,56 @@ class PruebasArchivos(TestCase):
     def test_pdf_demasiado_grande(self):
         with self.assertRaises(ValidationError):
             validar_pdf(self.pdf(contenido=b"%PDF-" + b"0" * (3 * 1024 * 1024)))
+
+
+class PruebasCancelarInvitacion(TestCase):
+    """DeleteView: cancelar una invitación pendiente desde Miembros."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.escuela = crear_escuela("Autoescuela Centro")
+        cls.direccion = cls.escuela.dueno
+        cls.recepcion = agregar_miembro(cls.escuela, "recepcion", Rol.RECEPCION)
+        cls.otra = crear_escuela("Autoescuela Norte")
+
+    def setUp(self):
+        self.de_alumno = Invitacion.objects.create(
+            escuela=self.escuela, correo="nuevo@ejemplo.mx", rol=Rol.ALUMNO, invitada_por=self.direccion
+        )
+        self.de_instructor = Invitacion.objects.create(
+            escuela=self.escuela, correo="profe@ejemplo.mx", rol=Rol.INSTRUCTOR, invitada_por=self.direccion
+        )
+
+    def url(self, invitacion, escuela=None):
+        return reverse("cancelar_invitacion", args=[(escuela or self.escuela).slug, invitacion.pk])
+
+    def test_direccion_cancela_y_el_enlace_deja_de_servir(self):
+        self.client.force_login(self.direccion)
+        respuesta = self.client.post(self.url(self.de_instructor), follow=True)
+        self.assertRedirects(respuesta, reverse("miembros", args=[self.escuela.slug]))
+        self.assertContains(respuesta, "Cancelamos la invitación a profe@ejemplo.mx.")
+        self.assertFalse(Invitacion.objects.filter(pk=self.de_instructor.pk).exists())
+        invitado = crear_usuario("profe")
+        self.client.force_login(invitado)
+        self.assertEqual(self.client.get(self.de_instructor.get_absolute_url()).status_code, 404)
+
+    def test_confirmacion_antes_de_borrar(self):
+        self.client.force_login(self.direccion)
+        respuesta = self.client.get(self.url(self.de_alumno))
+        self.assertContains(respuesta, "¿Cancelar la invitación?")
+        self.assertTrue(Invitacion.objects.filter(pk=self.de_alumno.pk).exists())
+
+    def test_recepcion_solo_cancela_invitaciones_de_alumnos(self):
+        self.client.force_login(self.recepcion)
+        self.assertEqual(self.client.post(self.url(self.de_alumno)).status_code, 302)
+        self.assertEqual(self.client.post(self.url(self.de_instructor)).status_code, 404)
+        self.assertTrue(Invitacion.objects.filter(pk=self.de_instructor.pk).exists())
+
+    def test_aceptada_o_de_otra_escuela_responde_404(self):
+        self.de_alumno.aceptada = timezone.now()
+        self.de_alumno.save()
+        self.client.force_login(self.direccion)
+        self.assertEqual(self.client.post(self.url(self.de_alumno)).status_code, 404)
+        self.client.force_login(self.otra.dueno)
+        self.assertEqual(self.client.post(self.url(self.de_instructor, self.otra)).status_code, 404)
+        self.assertEqual(Invitacion.objects.count(), 2)
